@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>انی‌سینک (AniSync) - تماشای همزمان انیمه</title>
     <style>
-        /* ==================== متغیرها و تم تاریک مدرن ==================== */
+        /* ==================== متغیرها و تم تاریک شیشه‌ای مدرن ==================== */
         :root {
-            --bg-main: #0b0e17;
-            --bg-card: #131826;
+            --bg-main: #090c14;
+            --bg-card: rgba(19, 24, 38, 0.86);
             --bg-elevated: #1c2336;
-            --bg-input: #0e1320;
-            --border: #242d45;
+            --bg-input: #0d121f;
+            --border: rgba(51, 64, 97, 0.55);
             --border-light: #334061;
             --accent: #7c3aed;
             --accent-hover: #6d28d9;
@@ -24,7 +24,7 @@
             --text-muted: #94a3b8;
             --radius: 14px;
             --radius-sm: 10px;
-            --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            --shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
         }
 
         * {
@@ -36,7 +36,9 @@
 
         body {
             font-family: Tahoma, 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background-color: var(--bg-main);
+            background: radial-gradient(circle at top right, rgba(124, 58, 237, 0.12), transparent 40%),
+                        radial-gradient(circle at bottom left, rgba(6, 182, 212, 0.09), transparent 40%),
+                        var(--bg-main);
             color: var(--text-main);
             min-height: 100vh;
             line-height: 1.55;
@@ -107,10 +109,7 @@
             border-color: rgba(16, 185, 129, 0.45);
             color: #6ee7b7;
         }
-        .btn-emerald:hover:not(:disabled) {
-            background: var(--emerald);
-            color: #051b12;
-        }
+        .btn-emerald:hover:not(:disabled),
         .btn-emerald.active {
             background: var(--emerald);
             color: #051b12;
@@ -170,8 +169,8 @@
             position: sticky;
             top: 0;
             z-index: 40;
-            background: rgba(11, 14, 23, 0.94);
-            backdrop-filter: blur(10px);
+            background: rgba(11, 14, 23, 0.92);
+            backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border);
             padding: 10px 14px;
         }
@@ -200,15 +199,8 @@
             color: #fff;
             flex-shrink: 0;
         }
-        .brand-title {
-            font-size: 1rem;
-            font-weight: 800;
-            color: #fff;
-        }
-        .brand-sub {
-            font-size: 0.7rem;
-            color: var(--text-muted);
-        }
+        .brand-title { font-size: 1rem; font-weight: 800; color: #fff; }
+        .brand-sub { font-size: 0.7rem; color: var(--text-muted); }
 
         .header-actions {
             display: flex;
@@ -269,9 +261,7 @@
             background: rgba(245, 158, 11, 0.13);
             color: #fcd34d;
         }
-        .status-badge.waiting .status-dot {
-            background: var(--amber);
-        }
+        .status-badge.waiting .status-dot { background: var(--amber); }
 
         .meet-toggle {
             display: inline-flex;
@@ -305,13 +295,14 @@
             margin: 0 auto;
             padding: 14px;
             display: grid;
-            grid-template-columns: minmax(0, 1fr) 340px;
+            grid-template-columns: minmax(0, 1fr) 350px;
             gap: 14px;
             align-items: start;
         }
 
         .card {
             background: var(--bg-card);
+            backdrop-filter: blur(10px);
             border: 1px solid var(--border);
             border-radius: var(--radius);
             box-shadow: var(--shadow);
@@ -357,7 +348,7 @@
             gap: 6px;
         }
 
-        /* بنر هشدار کدک / صفحه سیاه (x265 / 10-bit MKV) */
+        /* بنر هشدار کدک / صفحه سیاه */
         .codec-warning {
             display: flex;
             align-items: flex-start;
@@ -429,7 +420,6 @@
             gap: 8px;
         }
 
-        /* نشانگر سلامت همگام‌سازی */
         .sync-health-badge {
             position: absolute;
             top: 10px;
@@ -472,22 +462,21 @@
 
         .unmute-pill {
             position: absolute;
-            top: 44px;
-            left: 50%;
-            transform: translateX(-50%);
+            top: 42px;
+            left: 10px;
             z-index: 15;
             background: var(--amber);
             color: #111827;
             border: none;
-            padding: 7px 14px;
+            padding: 6px 12px;
             border-radius: 99px;
-            font-size: 0.79rem;
+            font-size: 0.76rem;
             font-weight: 700;
             cursor: pointer;
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
         }
 
         .reactions-layer {
@@ -527,7 +516,6 @@
             flex-direction: column;
             gap: 10px;
         }
-
         .seek-row {
             display: flex;
             align-items: center;
@@ -542,7 +530,6 @@
             text-align: center;
             user-select: none;
         }
-
         .range-slider {
             -webkit-appearance: none;
             appearance: none;
@@ -572,7 +559,6 @@
             border: 2px solid #fff;
             cursor: pointer;
         }
-
         .controls-row {
             display: flex;
             flex-wrap: wrap;
@@ -586,7 +572,6 @@
             align-items: center;
             gap: 6px;
         }
-
         .volume-wrap {
             display: inline-flex;
             align-items: center;
@@ -597,16 +582,8 @@
             padding: 4px 8px;
             direction: ltr;
         }
-        .volume-slider {
-            width: 68px;
-            height: 5px;
-        }
-        .volume-slider::-webkit-slider-thumb {
-            width: 12px;
-            height: 12px;
-            background: var(--cyan);
-        }
-
+        .volume-slider { width: 68px; height: 5px; }
+        .volume-slider::-webkit-slider-thumb { width: 12px; height: 12px; background: var(--cyan); }
         .speed-select {
             background: var(--bg-elevated);
             border: 1px solid var(--border-light);
@@ -618,7 +595,7 @@
             outline: none;
         }
 
-        /* ==================== سایدبار چت ==================== */
+        /* ==================== سایدبار چت و لیست پخش ==================== */
         .sidebar {
             display: flex;
             flex-direction: column;
@@ -627,14 +604,34 @@
             max-height: 760px;
             overflow: hidden;
         }
-        .sidebar-header {
-            padding: 11px 13px;
+        .sidebar-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
             border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 0.86rem;
+            background: rgba(11, 14, 23, 0.45);
+        }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            padding: 11px 8px;
+            font-size: 0.83rem;
             font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.16s, border-color 0.16s;
+        }
+        .tab-btn.active {
+            color: #fff;
+            border-bottom-color: var(--accent);
+            background: rgba(124, 58, 237, 0.1);
+        }
+
+        .tab-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
         }
 
         .chat-messages {
@@ -713,7 +710,42 @@
             border-top: 1px solid var(--border);
         }
 
-        /* ==================== مودال اتصال P2P ==================== */
+        /* لیست پخش */
+        .playlist-form {
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .playlist-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .playlist-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 0.8rem;
+        }
+        .playlist-item-title {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: 600;
+        }
+
+        /* ==================== مودال اتصال (۲ تب: آسان + دستی) ==================== */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -730,7 +762,7 @@
             max-width: 520px;
             max-height: 92vh;
             overflow-y: auto;
-            background: var(--bg-card);
+            background: #131826;
             border: 1px solid var(--border-light);
             border-radius: 16px;
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
@@ -753,17 +785,41 @@
             align-items: center;
             gap: 7px;
         }
+        .modal-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+            background: var(--bg-input);
+            padding: 5px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        .modal-tab-btn {
+            padding: 8px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .modal-tab-btn.active {
+            background: var(--accent);
+            color: #fff;
+        }
+
         .step-box {
             background: var(--bg-input);
             border: 1px solid var(--border);
             border-radius: 12px;
-            padding: 11px;
+            padding: 12px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 9px;
         }
         .step-title {
-            font-size: 0.81rem;
+            font-size: 0.82rem;
             font-weight: 700;
             color: #c4b5fd;
             display: flex;
@@ -781,9 +837,23 @@
             align-items: center;
             justify-content: center;
         }
+        .room-code-display {
+            font-family: monospace;
+            font-size: 1.75rem;
+            font-weight: 900;
+            letter-spacing: 6px;
+            text-align: center;
+            color: #67e8f9;
+            background: #080b12;
+            border: 1px dashed var(--cyan);
+            border-radius: 10px;
+            padding: 10px;
+            user-select: all;
+            direction: ltr;
+        }
         .code-textarea {
             width: 100%;
-            min-height: 64px;
+            min-height: 62px;
             resize: vertical;
             background: #080b12;
             border: 1px solid var(--border-light);
@@ -843,8 +913,8 @@
                 gap: 12px;
             }
             .sidebar {
-                height: 390px;
-                min-height: 340px;
+                height: 410px;
+                min-height: 360px;
             }
             .header {
                 position: relative;
@@ -854,16 +924,13 @@
                 width: 100%;
                 justify-content: flex-start;
             }
-            .volume-wrap {
-                display: none;
-            }
+            .volume-wrap { display: none; }
         }
     </style>
 </head>
 <body>
 
     <div id="toast-container" class="toast-container"></div>
-    <!-- تگ صوتی مخفی برای تماس صوتی داخلی WebRTC -->
     <audio id="remoteAudio" autoplay playsinline class="hidden"></audio>
 
     <!-- هدر -->
@@ -877,7 +944,7 @@
                 </div>
                 <div>
                     <div class="brand-title">انی‌سینک (AniSync)</div>
-                    <div class="brand-sub">تماشای همزمان انیمه • همگام‌سازی نرم • بدون فیلترشکن</div>
+                    <div class="brand-sub">تماشای همزمان انیمه • ذخیره خودکار • ورود آسان با کد و لینک</div>
                 </div>
             </div>
 
@@ -904,15 +971,23 @@
                     <span id="conn-status-text">آفلاین</span>
                 </div>
 
+                <button id="copy-invite-header-btn" type="button" class="btn btn-cyan btn-sm hidden" title="کپی لینک دعوت مستقیم به این اتاق">
+                    <span>کپی لینک اتاق</span>
+                </button>
+
                 <button id="open-connect-btn" type="button" class="btn btn-primary btn-sm">
                     <svg class="icon icon-sm" viewBox="0 0 24 24">
                         <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
                         <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
                     </svg>
-                    <span>اتصال به دوست</span>
+                    <span>ورود / ساخت اتاق</span>
                 </button>
 
-                <button id="disconnect-btn" type="button" class="btn btn-danger btn-sm hidden">قطع اتصال</button>
+                <button id="disconnect-btn" type="button" class="btn btn-danger btn-sm hidden">خروج از اتاق</button>
+
+                <button id="clear-session-btn" type="button" class="btn btn-secondary btn-sm" title="پاک کردن حافظه ذخیره شده (چت، لیست پخش، اتاق و ویدیو)">
+                    <span>پاک‌سازی حافظه</span>
+                </button>
             </div>
         </div>
     </header>
@@ -954,7 +1029,7 @@
                 </div>
             </div>
 
-            <!-- بنر هشدار خودکار کدک x265 / 10-bit (فقط در صورت تشخیص صفحه سیاه نمایش داده می‌شود) -->
+            <!-- بنر هشدار خودکار کدک x265 / 10-bit -->
             <div id="codec-warning" class="codec-warning hidden" role="alert">
                 <div>
                     <strong>هشدار کدک تصویر:</strong>
@@ -963,11 +1038,10 @@
                 <button id="codec-warning-close" type="button" class="codec-warning-close" aria-label="بستن">×</button>
             </div>
 
-            <!-- کانتینر ویدیو (بدون crossorigin و بدون controls پیش‌فرض برای جلوگیری از دو کنترلر در موبایل) -->
+            <!-- کانتینر ویدیو (بدون crossorigin برای جلوگیری از خطای CORS روی لینک‌های انیمه) -->
             <div id="video-wrapper" class="video-wrapper">
                 <video id="videoPlayer" playsinline preload="metadata"></video>
 
-                <!-- نشانگر وضعیت همگام‌سازی نرم -->
                 <div id="sync-health-badge" class="sync-health-badge hidden">
                     <span class="sync-health-dot"></span>
                     <span id="sync-health-text">همگام</span>
@@ -975,18 +1049,16 @@
 
                 <div id="sync-pill" class="sync-pill hidden"></div>
 
-                <!-- پیل کوچک وصل مجدد صدا -->
                 <button id="unmute-pill" type="button" class="unmute-pill hidden">
                     <svg class="icon icon-sm" viewBox="0 0 24 24">
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                         <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
                     </svg>
-                    <span>صدا قطع شد — کلیک برای وصل صدا</span>
+                    <span>وصل صدا</span>
                 </button>
 
                 <div id="reactions-layer" class="reactions-layer"></div>
 
-                <!-- وضعیت خالی پیش از انتخاب ویدیو -->
                 <div id="empty-placeholder" class="empty-placeholder">
                     <svg class="icon" style="width: 42px; height: 42px; color: var(--accent);" viewBox="0 0 24 24">
                         <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
@@ -996,21 +1068,19 @@
                     </svg>
                     <h3 style="font-size: 0.96rem;">لینک انیمه یا فایل سیستم/گوشی را انتخاب کنید</h3>
                     <p style="font-size: 0.79rem; color: var(--text-muted); max-width: 400px;">
-                        برای بهترین سازگاری در گوشی و لپ‌تاپ، از فایل‌های <strong>MP4</strong> یا <strong>MKV (x264)</strong> استفاده کنید.
+                        اطلاعات اتاق، چت، لیست پخش و زمان ویدیو به‌صورت خودکار ذخیره می‌شوند تا با رفرش صفحه نپرند.
                     </p>
                 </div>
             </div>
 
             <!-- کنترلر اختصاصی تاریک -->
             <div class="card controls-card">
-                <!-- نوار زمان -->
                 <div class="seek-row">
                     <span id="current-time" class="time-label">00:00</span>
                     <input id="seek-bar" class="range-slider" type="range" min="0" max="100" step="0.1" value="0">
                     <span id="duration-time" class="time-label">00:00</span>
                 </div>
 
-                <!-- دکمه‌های کنترل -->
                 <div class="controls-row">
                     <div class="controls-group">
                         <button id="play-pause-btn" type="button" class="btn btn-primary btn-sm">
@@ -1049,22 +1119,10 @@
 
                     <div class="controls-group">
                         <input id="subtitle-input" type="file" accept=".srt,.vtt" class="hidden">
-                        <button id="subtitle-btn" type="button" class="btn btn-secondary btn-sm" title="انتخاب زیرنویس فارسی و ارسال برای دوست">
-                            <span>زیرنویس</span>
-                        </button>
-
-                        <button id="pip-btn" type="button" class="btn btn-cyan btn-sm" title="تصویر در تصویر (PiP)">
-                            <span>تصویر در تصویر</span>
-                        </button>
-
-                        <button id="manual-sync-btn" type="button" class="btn btn-secondary btn-sm" title="همگام‌سازی فوری">
-                            <span>سینک</span>
-                        </button>
-
-                        <button id="native-ctrl-btn" type="button" class="btn btn-secondary btn-sm" title="فعال/غیرفعال کردن کنترلر پیش‌فرض مرورگر">
-                            <span>کنترلر پیش‌فرض</span>
-                        </button>
-
+                        <button id="subtitle-btn" type="button" class="btn btn-secondary btn-sm">زیرنویس</button>
+                        <button id="pip-btn" type="button" class="btn btn-cyan btn-sm">تصویر در تصویر</button>
+                        <button id="manual-sync-btn" type="button" class="btn btn-secondary btn-sm">سینک</button>
+                        <button id="native-ctrl-btn" type="button" class="btn btn-secondary btn-sm">کنترلر پیش‌فرض</button>
                         <button id="fullscreen-btn" type="button" class="btn btn-secondary btn-sm" title="تمام‌صفحه">
                             <svg class="icon icon-sm" viewBox="0 0 24 24">
                                 <polyline points="15 3 21 3 21 9"></polyline>
@@ -1078,39 +1136,56 @@
             </div>
         </section>
 
-        <!-- سایدبار چت زنده و واکنش‌ها -->
+        <!-- سایدبار چت و لیست پخش -->
         <aside class="card sidebar">
-            <div class="sidebar-header">
-                <span>چت زنده و واکنش‌ها</span>
-                <span id="peer-name-tag" style="font-size: 0.74rem; color: var(--cyan);"></span>
+            <div class="sidebar-tabs">
+                <button id="tab-chat-btn" type="button" class="tab-btn active">چت زنده</button>
+                <button id="tab-playlist-btn" type="button" class="tab-btn">لیست پخش (<span id="playlist-count">0</span>)</button>
             </div>
 
-            <div id="chat-messages" class="chat-messages">
-                <div class="msg-system">خوش آمدید! روی «اتصال به دوست» کلیک کنید تا همگام‌سازی دونفره شروع شود.</div>
+            <!-- پنل چت -->
+            <div id="panel-chat" class="tab-panel">
+                <div id="chat-messages" class="chat-messages">
+                    <div class="msg-system">خوش آمدید! روی «ورود / ساخت اتاق» کلیک کنید تا همگام‌سازی شروع شود.</div>
+                </div>
+
+                <div class="reactions-bar" title="ارسال واکنش شناور روی ویدیو">
+                    <button type="button" class="react-btn" data-emoji="🔥">🔥</button>
+                    <button type="button" class="react-btn" data-emoji="😂">😂</button>
+                    <button type="button" class="react-btn" data-emoji="😮">😮</button>
+                    <button type="button" class="react-btn" data-emoji="❤️">❤️</button>
+                    <button type="button" class="react-btn" data-emoji="👏">👏</button>
+                    <button type="button" class="react-btn" data-emoji="😭">😭</button>
+                </div>
+
+                <form id="chat-form" class="chat-form">
+                    <input id="chat-input" class="input" type="text" placeholder="پیامی بنویسید..." autocomplete="off">
+                    <button type="submit" class="btn btn-primary btn-sm" aria-label="ارسال">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </form>
             </div>
 
-            <div class="reactions-bar" title="ارسال واکنش شناور روی ویدیو">
-                <button type="button" class="react-btn" data-emoji="🔥">🔥</button>
-                <button type="button" class="react-btn" data-emoji="😂">😂</button>
-                <button type="button" class="react-btn" data-emoji="😮">😮</button>
-                <button type="button" class="react-btn" data-emoji="❤️">❤️</button>
-                <button type="button" class="react-btn" data-emoji="👏">👏</button>
-                <button type="button" class="react-btn" data-emoji="😭">😭</button>
+            <!-- پنل لیست پخش -->
+            <div id="panel-playlist" class="tab-panel hidden">
+                <form id="playlist-form" class="playlist-form">
+                    <input id="pl-title-input" class="input" type="text" placeholder="عنوان قسمت (مثلاً قسمت ۲)">
+                    <div style="display: flex; gap: 6px;">
+                        <input id="pl-url-input" class="input" type="url" placeholder="لینک مستقیم ویدیو..." style="direction: ltr; text-align: left;">
+                        <button type="submit" class="btn btn-primary btn-sm">افزودن</button>
+                    </div>
+                </form>
+                <div id="playlist-items" class="playlist-items">
+                    <div class="msg-system">لیست پخش خالی است. لینک قسمت‌های بعدی را اینجا اضافه کنید.</div>
+                </div>
             </div>
-
-            <form id="chat-form" class="chat-form">
-                <input id="chat-input" class="input" type="text" placeholder="پیامی بنویسید..." autocomplete="off">
-                <button type="submit" class="btn btn-primary btn-sm" aria-label="ارسال">
-                    <svg class="icon icon-sm" viewBox="0 0 24 24">
-                        <line x1="22" y1="2" x2="11" y2="13"></line>
-                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                    </svg>
-                </button>
-            </form>
         </aside>
     </main>
 
-    <!-- مودال اتصال مستقیم WebRTC -->
+    <!-- مودال اتصال (تب ۱: ورود آسان با کد و لینک | تب ۲: اتصال دستی بدون سرور) -->
     <div id="connect-modal" class="modal-backdrop hidden">
         <div class="modal-box">
             <div class="modal-header">
@@ -1119,52 +1194,84 @@
                         <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
                         <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
                     </svg>
-                    <span>اتصال مستقیم به دوست (بدون سرور و فیلترشکن)</span>
+                    <span>اتصال و ورود به اتاق</span>
                 </div>
                 <button id="close-modal-btn" type="button" class="btn btn-secondary btn-sm">بستن</button>
             </div>
 
-            <div class="info-alert">
-                یک نفر <strong>میزبان</strong> می‌شود و «کد دعوت» را برای دوستش می‌فرستد؛ نفر دوم <strong>مهمان</strong> می‌شود، کد را وارد کرده و «کد پاسخ» را برمی‌گرداند.
+            <div class="modal-tabs">
+                <button id="mtab-easy" type="button" class="modal-tab-btn active">ورود آسان با کد و لینک</button>
+                <button id="mtab-manual" type="button" class="modal-tab-btn">اتصال دستی بدون سرور</button>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                <button id="role-host-btn" type="button" class="btn btn-primary">میزبان (ساخت کد دعوت)</button>
-                <button id="role-guest-btn" type="button" class="btn btn-secondary">مهمان (وارد کردن کد)</button>
-            </div>
-
-            <!-- تب میزبان -->
-            <div id="host-flow" style="display: flex; flex-direction: column; gap: 10px;">
-                <div class="step-box">
-                    <div class="step-title"><span class="step-num">۱</span> ساخت و کپی کد دعوت</div>
-                    <button id="create-offer-btn" type="button" class="btn btn-cyan btn-sm">ساخت کد دعوت</button>
-                    <textarea id="host-offer-out" class="code-textarea" readonly placeholder="کد دعوت اینجا ساخته می‌شود..."></textarea>
-                    <button id="copy-offer-btn" type="button" class="btn btn-secondary btn-sm">کپی کد دعوت</button>
+            <!-- تب ۱: ورود آسان (MQTT v3.1.1 داخلی) -->
+            <div id="easy-tab-content" style="display: flex; flex-direction: column; gap: 10px;">
+                <div class="info-alert">
+                    یک نفر اتاق می‌سازد و <strong>لینک دعوت</strong> یا <strong>کد ۵ کاراکتری</strong> را می‌فرستد. حتی اگر صفحه را رفرش کنید، دوباره خودکار به همین اتاق وصل می‌شوید!
                 </div>
+
                 <div class="step-box">
-                    <div class="step-title"><span class="step-num">۲</span> وارد کردن کد پاسخ دوست</div>
-                    <textarea id="host-answer-in" class="code-textarea" placeholder="کد پاسخی که دوستتان فرستاده را اینجا پیست کنید..."></textarea>
-                    <div class="btn-row">
-                        <button id="paste-answer-btn" type="button" class="btn btn-secondary btn-sm">پیست</button>
-                        <button id="apply-answer-btn" type="button" class="btn btn-primary btn-sm" style="flex: 1;">اتصال نهایی</button>
+                    <div class="step-title"><span class="step-num">۱</span> ساخت اتاق جدید (میزبان)</div>
+                    <button id="create-easy-room-btn" type="button" class="btn btn-primary">ساخت اتاق جدید</button>
+                    <div id="easy-created-box" class="hidden" style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px;">
+                        <div id="easy-room-code-display" class="room-code-display">-----</div>
+                        <div class="btn-row">
+                            <button id="copy-easy-link-btn" type="button" class="btn btn-cyan btn-sm" style="flex: 1;">کپی لینک دعوت</button>
+                            <button id="copy-easy-code-btn" type="button" class="btn btn-secondary btn-sm">کپی کد</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step-box">
+                    <div class="step-title"><span class="step-num">۲</span> ورود به اتاق دوست (مهمان)</div>
+                    <div style="display: flex; gap: 7px;">
+                        <input id="join-easy-code-input" class="input" type="text" maxlength="8" placeholder="کد ۵ کاراکتری (مثلاً K4M9P)" style="direction: ltr; text-align: center; font-family: monospace; font-size: 1rem; letter-spacing: 3px; text-transform: uppercase;">
+                        <button id="join-easy-room-btn" type="button" class="btn btn-cyan">ورود به اتاق</button>
                     </div>
                 </div>
             </div>
 
-            <!-- تب مهمان -->
-            <div id="guest-flow" class="hidden" style="display: flex; flex-direction: column; gap: 10px;">
-                <div class="step-box">
-                    <div class="step-title"><span class="step-num">۱</span> وارد کردن کد دعوت میزبان</div>
-                    <textarea id="guest-offer-in" class="code-textarea" placeholder="کد دعوت میزبان را اینجا پیست کنید..."></textarea>
-                    <div class="btn-row">
-                        <button id="paste-offer-btn" type="button" class="btn btn-secondary btn-sm">پیست</button>
-                        <button id="create-answer-btn" type="button" class="btn btn-cyan btn-sm" style="flex: 1;">ساخت کد پاسخ</button>
+            <!-- تب ۲: اتصال دستی بدون سرور (WebRTC Offer/Answer) -->
+            <div id="manual-tab-content" class="hidden" style="display: flex; flex-direction: column; gap: 10px;">
+                <div class="info-alert">
+                    روش کاملاً مستقیم (P2P) بدون هیچ سرور واسطی؛ مناسب برای مواقعی که اینترنت بسیار محدود است.
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <button id="role-host-btn" type="button" class="btn btn-primary btn-sm">میزبان (ساخت کد)</button>
+                    <button id="role-guest-btn" type="button" class="btn btn-secondary btn-sm">مهمان (وارد کردن کد)</button>
+                </div>
+
+                <div id="host-flow" style="display: flex; flex-direction: column; gap: 8px;">
+                    <div class="step-box">
+                        <div class="step-title"><span class="step-num">۱</span> ساخت و کپی کد دعوت</div>
+                        <button id="create-offer-btn" type="button" class="btn btn-cyan btn-sm">ساخت کد دعوت</button>
+                        <textarea id="host-offer-out" class="code-textarea" readonly placeholder="کد دعوت اینجا ساخته می‌شود..."></textarea>
+                        <button id="copy-offer-btn" type="button" class="btn btn-secondary btn-sm">کپی کد دعوت</button>
+                    </div>
+                    <div class="step-box">
+                        <div class="step-title"><span class="step-num">۲</span> وارد کردن کد پاسخ دوست</div>
+                        <textarea id="host-answer-in" class="code-textarea" placeholder="کد پاسخ دوستتان را اینجا پیست کنید..."></textarea>
+                        <div class="btn-row">
+                            <button id="paste-answer-btn" type="button" class="btn btn-secondary btn-sm">پیست</button>
+                            <button id="apply-answer-btn" type="button" class="btn btn-primary btn-sm" style="flex: 1;">اتصال نهایی</button>
+                        </div>
                     </div>
                 </div>
-                <div class="step-box">
-                    <div class="step-title"><span class="step-num">۲</span> ارسال کد پاسخ برای میزبان</div>
-                    <textarea id="guest-answer-out" class="code-textarea" readonly placeholder="کد پاسخ اینجا ساخته می‌شود؛ کپی کنید و برای میزبان بفرستید..."></textarea>
-                    <button id="copy-answer-btn" type="button" class="btn btn-primary btn-sm">کپی کد پاسخ</button>
+
+                <div id="guest-flow" class="hidden" style="display: flex; flex-direction: column; gap: 8px;">
+                    <div class="step-box">
+                        <div class="step-title"><span class="step-num">۱</span> وارد کردن کد دعوت میزبان</div>
+                        <textarea id="guest-offer-in" class="code-textarea" placeholder="کد دعوت میزبان را اینجا پیست کنید..."></textarea>
+                        <div class="btn-row">
+                            <button id="paste-offer-btn" type="button" class="btn btn-secondary btn-sm">پیست</button>
+                            <button id="create-answer-btn" type="button" class="btn btn-cyan btn-sm" style="flex: 1;">ساخت کد پاسخ</button>
+                        </div>
+                    </div>
+                    <div class="step-box">
+                        <div class="step-title"><span class="step-num">۲</span> ارسال کد پاسخ برای میزبان</div>
+                        <textarea id="guest-answer-out" class="code-textarea" readonly placeholder="کد پاسخ اینجا ساخته می‌شود..."></textarea>
+                        <button id="copy-answer-btn" type="button" class="btn btn-primary btn-sm">کپی کد پاسخ</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1174,42 +1281,252 @@
         (function () {
             'use strict';
 
+            // ==================== کلاینت سبک و داخلی MQTT v3.1.1 روی WebSocket ====================
+            // بدون نیاز به هیچ کتابخانه خارجی؛ با پشتیبانی خودکار از بروکر جایگزین
+            class MiniMQTTClient {
+                constructor(urls, clientId) {
+                    this.urls = urls;
+                    this.clientId = clientId;
+                    this.ws = null;
+                    this.urlIndex = 0;
+                    this.connected = false;
+                    this.closedManually = false;
+                    this.buffer = new Uint8Array(0);
+                    this.pingTimer = null;
+                    this.packetId = 1;
+                    this.onConnect = null;
+                    this.onMessage = null;
+                    this.onDisconnect = null;
+                }
+
+                connect() {
+                    this.closedManually = false;
+                    this._tryNextBroker();
+                }
+
+                _tryNextBroker() {
+                    if (this.closedManually) return;
+                    const url = this.urls[this.urlIndex % this.urls.length];
+                    let opened = false;
+                    try {
+                        this.ws = new WebSocket(url, 'mqtt');
+                        this.ws.binaryType = 'arraybuffer';
+                    } catch (e) {
+                        this.urlIndex++;
+                        setTimeout(() => this._tryNextBroker(), 1200);
+                        return;
+                    }
+
+                    const connectTimeout = setTimeout(() => {
+                        if (!opened && this.ws) {
+                            try { this.ws.close(); } catch (e) {}
+                        }
+                    }, 5500);
+
+                    this.ws.onopen = () => {
+                        opened = true;
+                        clearTimeout(connectTimeout);
+                        this.buffer = new Uint8Array(0);
+                        this._sendPacket(this._buildConnect(this.clientId));
+                    };
+
+                    this.ws.onmessage = (evt) => {
+                        const incoming = new Uint8Array(evt.data);
+                        const merged = new Uint8Array(this.buffer.length + incoming.length);
+                        merged.set(this.buffer, 0);
+                        merged.set(incoming, this.buffer.length);
+                        this.buffer = merged;
+                        this._parseBuffer();
+                    };
+
+                    this.ws.onclose = () => {
+                        clearTimeout(connectTimeout);
+                        clearInterval(this.pingTimer);
+                        const wasConnected = this.connected;
+                        this.connected = false;
+                        if (!this.closedManually) {
+                            if (wasConnected && this.onDisconnect) this.onDisconnect();
+                            this.urlIndex++;
+                            setTimeout(() => this._tryNextBroker(), 2200);
+                        }
+                    };
+
+                    this.ws.onerror = () => {
+                        // خطاها در onclose مدیریت و به بروکر بعدی منتقل می‌شوند
+                    };
+                }
+
+                _encodeLength(len) {
+                    const out = [];
+                    do {
+                        let digit = len % 128;
+                        len = Math.floor(len / 128);
+                        if (len > 0) digit |= 0x80;
+                        out.push(digit);
+                    } while (len > 0);
+                    return out;
+                }
+
+                _encodeStr(str) {
+                    const bytes = new TextEncoder().encode(str);
+                    const out = new Uint8Array(2 + bytes.length);
+                    out[0] = (bytes.length >> 8) & 0xff;
+                    out[1] = bytes.length & 0xff;
+                    out.set(bytes, 2);
+                    return out;
+                }
+
+                _concat(arrays) {
+                    let total = 0;
+                    for (const a of arrays) total += a.length;
+                    const res = new Uint8Array(total);
+                    let offset = 0;
+                    for (const a of arrays) {
+                        res.set(a, offset);
+                        offset += a.length;
+                    }
+                    return res;
+                }
+
+                _buildConnect(clientId) {
+                    const proto = this._encodeStr('MQTT');
+                    const varHeader = this._concat([proto, new Uint8Array([0x04, 0x02, 0x00, 0x3C])]);
+                    const payload = this._encodeStr(clientId);
+                    const rem = this._encodeLength(varHeader.length + payload.length);
+                    return this._concat([new Uint8Array([0x10, ...rem]), varHeader, payload]);
+                }
+
+                subscribe(topic) {
+                    if (!this.connected) return;
+                    const pid = this.packetId++;
+                    if (this.packetId > 65000) this.packetId = 1;
+                    const varHeader = new Uint8Array([(pid >> 8) & 0xff, pid & 0xff]);
+                    const payload = this._concat([this._encodeStr(topic), new Uint8Array([0x00])]);
+                    const rem = this._encodeLength(varHeader.length + payload.length);
+                    this._sendPacket(this._concat([new Uint8Array([0x82, ...rem]), varHeader, payload]));
+                }
+
+                publish(topic, message) {
+                    if (!this.connected) return;
+                    const topicBytes = this._encodeStr(topic);
+                    const msgBytes = new TextEncoder().encode(message);
+                    const rem = this._encodeLength(topicBytes.length + msgBytes.length);
+                    this._sendPacket(this._concat([new Uint8Array([0x30, ...rem]), topicBytes, msgBytes]));
+                }
+
+                _sendPacket(bytes) {
+                    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+                        this.ws.send(bytes);
+                    }
+                }
+
+                _parseBuffer() {
+                    while (this.buffer.length >= 2) {
+                        let multiplier = 1;
+                        let remLen = 0;
+                        let idx = 1;
+                        let completeHeader = false;
+                        while (idx < this.buffer.length) {
+                            const encodedByte = this.buffer[idx++];
+                            remLen += (encodedByte & 127) * multiplier;
+                            if ((encodedByte & 128) === 0) {
+                                completeHeader = true;
+                                break;
+                            }
+                            multiplier *= 128;
+                            if (idx > 5) return;
+                        }
+                        if (!completeHeader || this.buffer.length < idx + remLen) return;
+
+                        const packet = this.buffer.slice(0, idx + remLen);
+                        this.buffer = this.buffer.slice(idx + remLen);
+                        const type = packet[0] >> 4;
+
+                        if (type === 2) { // CONNACK
+                            if (packet[idx + 1] === 0) {
+                                this.connected = true;
+                                clearInterval(this.pingTimer);
+                                this.pingTimer = setInterval(() => {
+                                    this._sendPacket(new Uint8Array([0xC0, 0x00])); // PINGREQ
+                                }, 25000);
+                                if (this.onConnect) this.onConnect();
+                            }
+                        } else if (type === 3) { // PUBLISH
+                            const qos = (packet[0] >> 1) & 0x03;
+                            const topicLen = (packet[idx] << 8) | packet[idx + 1];
+                            const topicStart = idx + 2;
+                            const topic = new TextDecoder().decode(packet.slice(topicStart, topicStart + topicLen));
+                            let payloadStart = topicStart + topicLen;
+                            if (qos > 0) payloadStart += 2;
+                            const payload = new TextDecoder().decode(packet.slice(payloadStart));
+                            if (this.onMessage) this.onMessage(topic, payload);
+                        }
+                    }
+                }
+
+                close() {
+                    this.closedManually = true;
+                    this.connected = false;
+                    clearInterval(this.pingTimer);
+                    if (this.ws) {
+                        try { this.ws.close(); } catch (e) {}
+                        this.ws = null;
+                    }
+                }
+            }
+
             // ==================== وضعیت مرکزی برنامه ====================
-            const state = {
-                nickname: 'کاربر',
-                connected: false,
-                isHost: false,
-                peerName: 'دوست',
-                pc: null,
-                dc: null,
-                currentUrl: '',
-                baseRate: 1,
-                isSoftAdjusting: false,
-                isBuffering: false,
-                suppressOutgoingUntil: 0,
-                heartbeatTimer: null,
-                subtitleBlobUrl: null,
-                chunkBuffers: {},
-                isSeekingUI: false,
-                nativeControls: false,
-
-                // حالت میت (ضد قطع) و Wake Lock
-                meetMode: true,
-                wasPlaying: false,
-                lastUserInteraction: 0,
-                wakeLock: null,
-
-                // تماس صوتی داخلی WebRTC
-                voiceActive: false,
-                localStream: null
-            };
-
+            const STORAGE_KEY = 'anisync_state_v2';
+            const MQTT_BROKERS = [
+                'wss://broker.emqx.io:8084/mqtt',
+                'wss://broker.hivemq.com:8884/mqtt'
+            ];
             const STUN_SERVERS = [
                 { urls: 'stun:stun.cloudflare.com:3478' },
                 { urls: 'stun:stun.miwifi.com:3478' },
                 { urls: 'stun:stun.stunprotocol.org:3478' },
                 { urls: 'stun:stun.l.google.com:19302' }
             ];
+
+            const state = {
+                clientId: 'ani_' + Math.random().toString(36).slice(2, 10),
+                nickname: 'کاربر',
+                transportMode: 'offline', // 'offline' | 'easy' | 'manual'
+                connected: false,
+                isHost: false,
+                roomCode: '',
+                peerName: 'دوست',
+
+                mqtt: null,
+                pc: null,
+                dc: null,
+
+                currentUrl: '',
+                currentTitle: '',
+                pendingSeekTime: null,
+                baseRate: 1,
+                isSoftAdjusting: false,
+                isBuffering: false,
+                suppressOutgoingUntil: 0,
+                heartbeatTimer: null,
+                lastSaveTime: 0,
+
+                subtitleBlobUrl: null,
+                subtitleData: null, // { name, vtt }
+                chatHistory: [],
+                playlist: [],
+                chunkBuffers: {},
+                isSeekingUI: false,
+                nativeControls: false,
+
+                meetMode: true,
+                wasPlaying: false,
+                lastUserInteraction: 0,
+                wakeLock: null,
+
+                voiceActive: false,
+                localStream: null
+            };
 
             const $ = (id) => document.getElementById(id);
             const els = {
@@ -1222,8 +1539,10 @@
                 voiceCallText: $('voice-call-text'),
                 connBadge: $('conn-badge'),
                 connStatusText: $('conn-status-text'),
+                copyInviteHeaderBtn: $('copy-invite-header-btn'),
                 openConnectBtn: $('open-connect-btn'),
                 disconnectBtn: $('disconnect-btn'),
+                clearSessionBtn: $('clear-session-btn'),
 
                 videoUrlInput: $('video-url-input'),
                 loadUrlBtn: $('load-url-btn'),
@@ -1262,13 +1581,33 @@
                 nativeCtrlBtn: $('native-ctrl-btn'),
                 fullscreenBtn: $('fullscreen-btn'),
 
-                peerNameTag: $('peer-name-tag'),
+                tabChatBtn: $('tab-chat-btn'),
+                tabPlaylistBtn: $('tab-playlist-btn'),
+                playlistCount: $('playlist-count'),
+                panelChat: $('panel-chat'),
+                panelPlaylist: $('panel-playlist'),
                 chatMessages: $('chat-messages'),
                 chatForm: $('chat-form'),
                 chatInput: $('chat-input'),
+                playlistForm: $('playlist-form'),
+                plTitleInput: $('pl-title-input'),
+                plUrlInput: $('pl-url-input'),
+                playlistItems: $('playlist-items'),
 
                 connectModal: $('connect-modal'),
                 closeModalBtn: $('close-modal-btn'),
+                mtabEasy: $('mtab-easy'),
+                mtabManual: $('mtab-manual'),
+                easyTabContent: $('easy-tab-content'),
+                manualTabContent: $('manual-tab-content'),
+                createEasyRoomBtn: $('create-easy-room-btn'),
+                easyCreatedBox: $('easy-created-box'),
+                easyRoomCodeDisplay: $('easy-room-code-display'),
+                copyEasyLinkBtn: $('copy-easy-link-btn'),
+                copyEasyCodeBtn: $('copy-easy-code-btn'),
+                joinEasyCodeInput: $('join-easy-code-input'),
+                joinEasyRoomBtn: $('join-easy-room-btn'),
+
                 roleHostBtn: $('role-host-btn'),
                 roleGuestBtn: $('role-guest-btn'),
                 hostFlow: $('host-flow'),
@@ -1286,6 +1625,55 @@
                 copyAnswerBtn: $('copy-answer-btn')
             };
 
+            // ==================== ذخیره‌سازی خودکار (localStorage) ====================
+            function saveState(force = false) {
+                const now = Date.now();
+                if (!force && now - state.lastSaveTime < 1800) return;
+                state.lastSaveTime = now;
+                try {
+                    const data = {
+                        nickname: state.nickname,
+                        transportMode: state.transportMode === 'easy' ? 'easy' : 'offline',
+                        roomCode: state.roomCode,
+                        isHost: state.isHost,
+                        currentUrl: state.currentUrl && !state.currentUrl.startsWith('blob:') ? state.currentUrl : '',
+                        currentTitle: state.currentTitle,
+                        currentTime: els.video.currentTime || 0,
+                        baseRate: state.baseRate,
+                        meetMode: state.meetMode,
+                        chatHistory: state.chatHistory.slice(-100),
+                        playlist: state.playlist,
+                        subtitleData: state.subtitleData && state.subtitleData.vtt && state.subtitleData.vtt.length < 400000
+                            ? state.subtitleData
+                            : null
+                    };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                } catch (e) {}
+            }
+
+            function clearSavedSession() {
+                try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+                disconnectAll(true);
+                state.roomCode = '';
+                state.currentUrl = '';
+                state.currentTitle = '';
+                state.chatHistory = [];
+                state.playlist = [];
+                state.subtitleData = null;
+                els.videoUrlInput.value = '';
+                els.currentMediaLabel.textContent = '';
+                els.video.removeAttribute('src');
+                els.video.load();
+                els.emptyPlaceholder.style.display = 'flex';
+                els.chatMessages.innerHTML = '<div class="msg-system">حافظه پاک‌سازی شد. آماده تماشای انیمه جدید هستید!</div>';
+                renderPlaylist();
+                try {
+                    const cleanUrl = window.location.origin + window.location.pathname;
+                    window.history.replaceState({}, '', cleanUrl);
+                } catch (e) {}
+                showToast('حافظه و اطلاعات قبلی پاک‌سازی شد.', 'success');
+            }
+
             // ==================== توابع کمکی ====================
             function showToast(msg, type = 'info') {
                 const el = document.createElement('div');
@@ -1296,7 +1684,7 @@
             }
 
             function copyText(text, msg) {
-                if (!text) { showToast('کدی برای کپی کردن وجود ندارد.', 'warning'); return; }
+                if (!text) { showToast('متنی برای کپی کردن وجود ندارد.', 'warning'); return; }
                 const ta = document.createElement('textarea');
                 ta.value = text;
                 ta.style.position = 'fixed';
@@ -1339,7 +1727,17 @@
                 return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
             }
 
-            // قفل سخت‌گیرانه برای جلوگیری از حلقه‌های پینگ‌پنگ همگام‌سازی
+            function generateRoomCode() {
+                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+                let code = '';
+                for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+                return code;
+            }
+
+            function getInviteUrl(code) {
+                return `${window.location.origin}${window.location.pathname}?room=${code}`;
+            }
+
             function suppressOutgoing(ms = 1500) {
                 state.suppressOutgoingUntil = Math.max(state.suppressOutgoingUntil, Date.now() + ms);
             }
@@ -1366,30 +1764,22 @@
                 els.syncHealthText.textContent = label;
             }
 
-            function hideEmptyPlaceholder() {
-                els.emptyPlaceholder.style.display = 'none';
-            }
-
             function updateConnUI(status, label) {
                 els.connBadge.className = 'status-badge ' + (status === 'connected' ? 'connected' : status === 'waiting' ? 'waiting' : '');
                 els.connStatusText.textContent = label;
                 els.disconnectBtn.classList.toggle('hidden', status !== 'connected');
                 els.openConnectBtn.classList.toggle('hidden', status === 'connected');
                 els.voiceCallBtn.classList.toggle('hidden', status !== 'connected');
+                els.copyInviteHeaderBtn.classList.toggle('hidden', !(status === 'connected' && state.transportMode === 'easy' && state.roomCode));
                 if (status === 'connected') {
                     setSyncHealth('synced', 'همگام');
                 } else {
                     els.syncHealthBadge.classList.add('hidden');
-                    els.peerNameTag.textContent = '';
                 }
             }
 
-            function encodeSignal(obj) {
-                return btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
-            }
-            function decodeSignal(str) {
-                return JSON.parse(decodeURIComponent(escape(atob(str.trim()))));
-            }
+            function encodeSignal(obj) { return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
+            function decodeSignal(str) { return JSON.parse(decodeURIComponent(escape(atob(str.trim())))); }
 
             // ==================== Wake Lock ====================
             async function requestWakeLock() {
@@ -1408,20 +1798,31 @@
                 }
             }
 
-            // ==================== ارسال و دریافت P2P (با Chunking برای زیرنویس) ====================
-            function sendP2P(payload) {
-                if (!state.connected || !state.dc || state.dc.readyState !== 'open') return;
-                const serialized = JSON.stringify(payload);
+            // ==================== ارسال و دریافت یکپارچه (MQTT یا WebRTC) ====================
+            function sendMessage(payload) {
+                if (!state.connected) return;
+                const fullPayload = { ...payload, cid: state.clientId };
+                const serialized = JSON.stringify(fullPayload);
                 const CHUNK_SIZE = 14000;
+
+                const sendRaw = (str) => {
+                    if (state.transportMode === 'easy' && state.mqtt && state.mqtt.connected) {
+                        state.mqtt.publish(`anisync/v2/${state.roomCode}`, str);
+                    } else if (state.transportMode === 'manual' && state.dc && state.dc.readyState === 'open') {
+                        state.dc.send(str);
+                    }
+                };
+
                 if (serialized.length <= CHUNK_SIZE) {
-                    state.dc.send(serialized);
+                    sendRaw(serialized);
                     return;
                 }
                 const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
                 const total = Math.ceil(serialized.length / CHUNK_SIZE);
                 for (let i = 0; i < total; i++) {
-                    state.dc.send(JSON.stringify({
+                    sendRaw(JSON.stringify({
                         __chunk: true,
+                        cid: state.clientId,
                         id,
                         idx: i,
                         total,
@@ -1433,7 +1834,9 @@
             function handleRawIncoming(raw) {
                 let data;
                 try { data = JSON.parse(raw); } catch (e) { return; }
-                if (data && data.__chunk) {
+                if (!data || data.cid === state.clientId) return; // فیلتر پیام‌های خودی در MQTT
+
+                if (data.__chunk) {
                     if (!state.chunkBuffers[data.id]) {
                         state.chunkBuffers[data.id] = { total: data.total, parts: new Array(data.total), count: 0 };
                     }
@@ -1452,7 +1855,52 @@
                 handleIncomingMessage(data);
             }
 
-            // ==================== WebRTC بومی + تماس صوتی ====================
+            // ==================== اتصال آسان (MQTT Room) ====================
+            function connectEasyRoom(code, isHost) {
+                const cleanCode = code.trim().toUpperCase();
+                if (cleanCode.length < 3) {
+                    showToast('لطفاً کد اتاق معتبر وارد کنید.', 'warning');
+                    return;
+                }
+                disconnectAll(true);
+                state.transportMode = 'easy';
+                state.roomCode = cleanCode;
+                state.isHost = isHost;
+                updateConnUI('waiting', `در حال اتصال به ${cleanCode}...`);
+
+                const mqtt = new MiniMQTTClient(MQTT_BROKERS, state.clientId);
+                state.mqtt = mqtt;
+
+                mqtt.onConnect = () => {
+                    state.connected = true;
+                    mqtt.subscribe(`anisync/v2/${cleanCode}`);
+                    updateConnUI('connected', `اتاق ${cleanCode} (${isHost ? 'میزبان' : 'مهمان'})`);
+                    els.easyRoomCodeDisplay.textContent = cleanCode;
+                    els.easyCreatedBox.classList.remove('hidden');
+                    saveState(true);
+
+                    if (!isHost) {
+                        els.connectModal.classList.add('hidden');
+                    }
+                    showToast(`به اتاق ${cleanCode} متصل شدید!`, 'success');
+                    sendMessage({ type: 'hello', name: state.nickname, isHost });
+                    if (isHost) {
+                        startHostHeartbeat();
+                    } else {
+                        sendMessage({ type: 'request_sync' });
+                    }
+                };
+
+                mqtt.onMessage = (_topic, payload) => handleRawIncoming(payload);
+                mqtt.onDisconnect = () => {
+                    if (state.transportMode === 'easy') {
+                        updateConnUI('waiting', 'تلاش برای اتصال مجدد...');
+                    }
+                };
+                mqtt.connect();
+            }
+
+            // ==================== اتصال دستی (WebRTC) + تماس صوتی ====================
             function waitForIce(pc, ms = 3000) {
                 return new Promise((resolve) => {
                     if (pc.iceGatheringState === 'complete') { resolve(); return; }
@@ -1463,11 +1911,10 @@
                 });
             }
 
-            function setupPeer(isHost) {
-                disconnectAll(true);
+            function ensureVoicePeerConnection() {
+                if (state.pc) return state.pc;
                 const pc = new RTCPeerConnection({ iceServers: STUN_SERVERS });
                 state.pc = pc;
-
                 pc.ontrack = (event) => {
                     if (event.streams && event.streams[0]) {
                         els.remoteAudio.srcObject = event.streams[0];
@@ -1475,49 +1922,64 @@
                         showToast('صدای تماس دوست وصل شد.', 'success');
                     }
                 };
-
-                pc.onconnectionstatechange = () => {
-                    if (['disconnected', 'failed', 'closed'].includes(pc.connectionState)) {
-                        if (state.connected) disconnectAll(false);
+                pc.onicecandidate = (event) => {
+                    if (event.candidate && state.transportMode === 'easy') {
+                        sendMessage({ type: 'voice_ice', candidate: event.candidate });
                     }
                 };
+                return pc;
+            }
 
+            function setupManualPeer(isHost) {
+                disconnectAll(true);
+                state.transportMode = 'manual';
+                const pc = ensureVoicePeerConnection();
+                pc.onconnectionstatechange = () => {
+                    if (['disconnected', 'failed', 'closed'].includes(pc.connectionState)) {
+                        if (state.connected && state.transportMode === 'manual') disconnectAll(false);
+                    }
+                };
                 const bindDC = (dc) => {
                     state.dc = dc;
-                    dc.onopen = () => onPeerConnected(isHost);
+                    dc.onopen = () => {
+                        state.connected = true;
+                        state.isHost = isHost;
+                        els.connectModal.classList.add('hidden');
+                        updateConnUI('connected', isHost ? 'دستی (میزبان)' : 'دستی (مهمان)');
+                        showToast('اتصال مستقیم برقرار شد!', 'success');
+                        sendMessage({ type: 'hello', name: state.nickname, isHost });
+                        if (isHost) startHostHeartbeat();
+                    };
                     dc.onmessage = (e) => handleRawIncoming(e.data);
-                    dc.onclose = () => { if (state.connected) disconnectAll(false); };
+                    dc.onclose = () => { if (state.connected && state.transportMode === 'manual') disconnectAll(false); };
                 };
-
-                if (isHost) {
-                    bindDC(pc.createDataChannel('anisync', { ordered: true }));
-                } else {
-                    pc.ondatachannel = (e) => bindDC(e.channel);
-                }
+                if (isHost) bindDC(pc.createDataChannel('anisync', { ordered: true }));
+                else pc.ondatachannel = (e) => bindDC(e.channel);
                 return pc;
             }
 
             async function toggleVoiceCall() {
-                if (!state.connected || !state.pc) return;
+                if (!state.connected) return;
                 if (state.voiceActive) {
                     stopVoiceCall(false);
                     return;
                 }
                 try {
+                    const pc = ensureVoicePeerConnection();
                     const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
                     state.localStream = stream;
-                    stream.getTracks().forEach((track) => state.pc.addTrack(track, stream));
+                    stream.getTracks().forEach((track) => pc.addTrack(track, stream));
 
-                    const offer = await state.pc.createOffer();
-                    await state.pc.setLocalDescription(offer);
-                    sendP2P({ type: 'reneg_offer', sdp: state.pc.localDescription });
+                    const offer = await pc.createOffer();
+                    await pc.setLocalDescription(offer);
+                    sendMessage({ type: 'reneg_offer', sdp: pc.localDescription });
 
                     state.voiceActive = true;
                     els.voiceCallBtn.classList.add('active');
                     els.voiceCallText.textContent = 'قطع تماس صوتی';
                     showToast('تماس صوتی برقرار شد.', 'success');
                 } catch (e) {
-                    showToast('دسترسی به میکروفون داده نشد یا مرورگر پشتیبانی نمی‌کند.', 'error');
+                    showToast('دسترسی به میکروفون داده نشد.', 'error');
                 }
             }
 
@@ -1533,51 +1995,31 @@
                 if (!silent) showToast('تماس صوتی قطع شد.', 'info');
             }
 
-            function onPeerConnected(isHost) {
-                state.connected = true;
-                state.isHost = isHost;
-                els.connectModal.classList.add('hidden');
-                updateConnUI('connected', isHost ? 'متصل (میزبان)' : 'متصل (مهمان)');
-                showToast('اتصال دونفره برقرار شد!', 'success');
-                addSystemChat('اتصال مستقیم برقرار شد!');
-
-                sendP2P({ type: 'hello', name: state.nickname });
-                if (isHost) {
-                    if (state.currentUrl) {
-                        sendP2P({
-                            type: 'load_url',
-                            url: state.currentUrl,
-                            time: els.video.currentTime || 0,
-                            playing: !els.video.paused,
-                            rate: state.baseRate,
-                            actor: state.nickname
-                        });
-                    }
-                    startHostHeartbeat();
-                }
-            }
-
             function disconnectAll(silent = false) {
                 clearInterval(state.heartbeatTimer);
                 stopVoiceCall(true);
                 state.connected = false;
                 state.isSoftAdjusting = false;
+                if (state.mqtt) { state.mqtt.close(); state.mqtt = null; }
                 if (state.dc) { try { state.dc.close(); } catch (e) {} state.dc = null; }
                 if (state.pc) { try { state.pc.close(); } catch (e) {} state.pc = null; }
+                state.transportMode = 'offline';
                 updateConnUI('offline', 'آفلاین');
                 if (!silent) {
-                    showToast('اتصال قطع شد.', 'warning');
-                    addSystemChat('اتصال دونفره قطع شد.');
+                    state.roomCode = '';
+                    saveState(true);
+                    showToast('از اتاق خارج شدید.', 'warning');
+                    addSystemChat('از اتاق خارج شدید.');
                 }
             }
 
-            // ارسال Heartbeat فقط از میزبان به مهمان، هر ۶ ثانیه و فقط وقتی میزبان در حال پخش و بدون بافر است
+            // Heartbeat یک‌طرفه از میزبان هر ۶ ثانیه
             function startHostHeartbeat() {
                 clearInterval(state.heartbeatTimer);
                 state.heartbeatTimer = setInterval(() => {
                     if (!state.connected || !state.isHost || !els.video.src) return;
                     if (els.video.paused || state.isBuffering || els.video.readyState < 3) return;
-                    sendP2P({
+                    sendMessage({
                         type: 'heartbeat',
                         time: els.video.currentTime || 0,
                         playing: true,
@@ -1589,9 +2031,8 @@
             // ==================== همگام‌سازی نرم هوشمند (Smart Soft Sync) ====================
             function applySmartDriftCorrection(targetTime, isManualSync = false) {
                 if (!els.video.src || state.isBuffering || els.video.readyState < 2) return;
-
                 const currentTime = els.video.currentTime || 0;
-                const drift = targetTime - currentTime; // مثبت = مهمان عقب‌تر است | منفی = مهمان جلوتر است
+                const drift = targetTime - currentTime;
                 const absDrift = Math.abs(drift);
 
                 if (isManualSync) {
@@ -1602,8 +2043,6 @@
                     setSyncHealth('synced', 'همگام');
                     return;
                 }
-
-                // ۱) منطقه امن (کمتر از ۱.۵ ثانیه): هیچ کاری نکن تا بافر خراب نشود
                 if (absDrift < 1.5) {
                     if (state.isSoftAdjusting && absDrift < 0.4) {
                         suppressOutgoing(1000);
@@ -1613,20 +2052,15 @@
                     setSyncHealth('synced', 'همگام');
                     return;
                 }
-
-                // ۲) اختلاف متوسط (بین ۱.۵ تا ۴.۵ ثانیه): تنظیم نرم سرعت بدون Seek
                 if (absDrift <= 4.5) {
                     suppressOutgoing(1200);
-                    const adjustedRate = drift > 0
+                    els.video.playbackRate = drift > 0
                         ? Number((state.baseRate * 1.07).toFixed(3))
                         : Number((state.baseRate * 0.93).toFixed(3));
-                    els.video.playbackRate = adjustedRate;
                     state.isSoftAdjusting = true;
                     setSyncHealth('adjusting', 'تنظیم نرم سرعت...');
                     return;
                 }
-
-                // ۳) اختلاف زیاد (بیش از ۴.۵ ثانیه): Seek مستقیم
                 suppressOutgoing(1500);
                 els.video.currentTime = targetTime;
                 els.video.playbackRate = state.baseRate;
@@ -1634,28 +2068,28 @@
                 setSyncHealth('synced', 'همگام');
             }
 
-            // ==================== پلیر ویدیو، تشخیص کدک و زیرنویس ====================
+            // ==================== پلیر، تشخیص کدک و زیرنویس ====================
             function checkVideoCodecHealth() {
-                // اگر ویدیو مدت زمان دارد ولی عرض تصویر صفر است -> فقط صدا دیکد شده (مثلاً x265 یا 10-bit در کروم اندروید)
-                if (els.video.duration > 0 && els.video.videoWidth === 0) {
+                if (els.video.readyState >= 2 && els.video.videoWidth === 0 && els.video.duration > 0) {
                     els.codecWarning.classList.remove('hidden');
                 } else if (els.video.videoWidth > 0) {
                     els.codecWarning.classList.add('hidden');
                 }
             }
 
-            function loadVideoSource(url, label = '', autoPlay = false) {
+            function loadVideoSource(url, label = '', autoPlay = false, seekTo = null) {
                 if (!url) return;
-                hideEmptyPlaceholder();
+                els.emptyPlaceholder.style.display = 'none';
                 els.codecWarning.classList.add('hidden');
                 els.unmutePill.classList.add('hidden');
                 state.currentUrl = url;
+                state.currentTitle = label || 'ویدیو';
+                state.pendingSeekTime = seekTo;
                 els.currentMediaLabel.textContent = label ? `در حال پخش: ${label}` : '';
                 els.video.src = url;
                 els.video.load();
-                if (autoPlay) {
-                    tryPlayVideo();
-                }
+                saveState(true);
+                if (autoPlay) tryPlayVideo();
             }
 
             async function tryPlayVideo() {
@@ -1692,10 +2126,11 @@
                 return 'WEBVTT\n\n' + clean.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2');
             }
 
-            function applyVttSubtitle(vtt, name) {
+            function applyVttSubtitle(vtt, name, silent = false) {
                 if (state.subtitleBlobUrl) URL.revokeObjectURL(state.subtitleBlobUrl);
                 const blob = new Blob([vtt], { type: 'text/vtt;charset=utf-8' });
                 state.subtitleBlobUrl = URL.createObjectURL(blob);
+                state.subtitleData = { name: name || 'فارسی', vtt };
 
                 els.video.querySelectorAll('track').forEach((t) => t.remove());
                 const track = document.createElement('track');
@@ -1706,11 +2141,44 @@
                 track.default = true;
                 els.video.appendChild(track);
                 setTimeout(() => {
-                    if (els.video.textTracks && els.video.textTracks[0]) {
-                        els.video.textTracks[0].mode = 'showing';
-                    }
+                    if (els.video.textTracks && els.video.textTracks[0]) els.video.textTracks[0].mode = 'showing';
                 }, 100);
-                showToast(`زیرنویس «${name || 'فارسی'}» فعال شد.`, 'success');
+                saveState(true);
+                if (!silent) showToast(`زیرنویس «${name || 'فارسی'}» فعال شد.`, 'success');
+            }
+
+            // ==================== لیست پخش ====================
+            function renderPlaylist() {
+                els.playlistCount.textContent = String(state.playlist.length);
+                if (!state.playlist.length) {
+                    els.playlistItems.innerHTML = '<div class="msg-system">لیست پخش خالی است. لینک قسمت‌های بعدی را اینجا اضافه کنید.</div>';
+                    return;
+                }
+                els.playlistItems.innerHTML = '';
+                state.playlist.forEach((item) => {
+                    const row = document.createElement('div');
+                    row.className = 'playlist-item';
+                    row.innerHTML = `
+                        <span class="playlist-item-title" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</span>
+                        <div style="display:flex;gap:5px;">
+                            <button type="button" class="btn btn-primary btn-sm pl-play-btn">پخش</button>
+                            <button type="button" class="btn btn-danger btn-sm pl-del-btn">×</button>
+                        </div>
+                    `;
+                    row.querySelector('.pl-play-btn').addEventListener('click', () => {
+                        state.lastUserInteraction = Date.now();
+                        els.videoUrlInput.value = item.url;
+                        loadVideoSource(item.url, item.title, true);
+                        sendMessage({ type: 'load_url', url: item.url, title: item.title, time: 0, playing: true, rate: state.baseRate, actor: state.nickname });
+                    });
+                    row.querySelector('.pl-del-btn').addEventListener('click', () => {
+                        state.playlist = state.playlist.filter((x) => x.id !== item.id);
+                        renderPlaylist();
+                        saveState(true);
+                        sendMessage({ type: 'playlist_sync', playlist: state.playlist });
+                    });
+                    els.playlistItems.appendChild(row);
+                });
             }
 
             // ==================== پردازش پیام‌های دریافتی ====================
@@ -1720,34 +2188,53 @@
                 switch (msg.type) {
                     case 'hello':
                         state.peerName = msg.name || 'دوست';
-                        els.peerNameTag.textContent = `متصل به: ${state.peerName}`;
-                        addSystemChat(`${state.peerName} متصل شد.`);
+                        addSystemChat(`${state.peerName} وارد اتاق شد.`);
+                        if (state.isHost) {
+                            if (state.currentUrl && !state.currentUrl.startsWith('blob:')) {
+                                sendMessage({
+                                    type: 'load_url',
+                                    url: state.currentUrl,
+                                    title: state.currentTitle,
+                                    time: els.video.currentTime || 0,
+                                    playing: !els.video.paused,
+                                    rate: state.baseRate,
+                                    actor: state.nickname
+                                });
+                            }
+                            if (state.playlist.length) sendMessage({ type: 'playlist_sync', playlist: state.playlist });
+                            if (state.subtitleData) sendMessage({ type: 'subtitle', vtt: state.subtitleData.vtt, name: state.subtitleData.name, actor: state.nickname });
+                        }
                         break;
 
                     case 'reneg_offer':
                         try {
-                            await state.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-                            const answer = await state.pc.createAnswer();
-                            await state.pc.setLocalDescription(answer);
-                            sendP2P({ type: 'reneg_answer', sdp: state.pc.localDescription });
+                            const pc = ensureVoicePeerConnection();
+                            await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+                            const answer = await pc.createAnswer();
+                            await pc.setLocalDescription(answer);
+                            sendMessage({ type: 'reneg_answer', sdp: pc.localDescription });
                         } catch (e) {}
                         break;
 
                     case 'reneg_answer':
                         try {
-                            await state.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+                            if (state.pc) await state.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+                        } catch (e) {}
+                        break;
+
+                    case 'voice_ice':
+                        try {
+                            if (state.pc && msg.candidate) await state.pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
                         } catch (e) {}
                         break;
 
                     case 'load_url':
                         suppressOutgoing(1800);
                         els.videoUrlInput.value = msg.url;
-                        loadVideoSource(msg.url, msg.title || 'لینک مشترک', false);
+                        loadVideoSource(msg.url, msg.title || 'لینک مشترک', Boolean(msg.playing), msg.time > 0 ? msg.time : null);
                         state.baseRate = msg.rate || 1;
                         els.video.playbackRate = state.baseRate;
                         els.speedSelect.value = String(state.baseRate);
-                        if (msg.time > 0) els.video.currentTime = msg.time;
-                        if (msg.playing) await tryPlayVideo();
                         showSyncPill(`${msg.actor || state.peerName} ویدیو را بارگذاری کرد`);
                         break;
 
@@ -1786,7 +2273,7 @@
                         break;
 
                     case 'heartbeat':
-                        if (!els.video.src || state.isHost) return;
+                        if (!els.video.src || (state.isHost && !msg.force)) return;
                         if (msg.rate && msg.rate !== state.baseRate) {
                             suppressOutgoing(1000);
                             state.baseRate = msg.rate;
@@ -1801,13 +2288,25 @@
                         break;
 
                     case 'request_sync':
-                        sendP2P({
-                            type: 'heartbeat',
-                            time: els.video.currentTime || 0,
-                            playing: !els.video.paused,
-                            rate: state.baseRate,
-                            force: true
-                        });
+                        if (state.isHost && state.currentUrl && !state.currentUrl.startsWith('blob:')) {
+                            sendMessage({
+                                type: 'load_url',
+                                url: state.currentUrl,
+                                title: state.currentTitle,
+                                time: els.video.currentTime || 0,
+                                playing: !els.video.paused,
+                                rate: state.baseRate,
+                                actor: state.nickname
+                            });
+                        } else if (els.video.src) {
+                            sendMessage({
+                                type: 'heartbeat',
+                                time: els.video.currentTime || 0,
+                                playing: !els.video.paused,
+                                rate: state.baseRate,
+                                force: true
+                            });
+                        }
                         break;
 
                     case 'subtitle':
@@ -1815,8 +2314,14 @@
                         addSystemChat(`${msg.actor || state.peerName} زیرنویس «${msg.name}» را ارسال کرد.`);
                         break;
 
+                    case 'playlist_sync':
+                        state.playlist = Array.isArray(msg.playlist) ? msg.playlist : [];
+                        renderPlaylist();
+                        saveState(true);
+                        break;
+
                     case 'chat':
-                        appendChat(msg.sender, msg.text, false);
+                        appendChat(msg.sender, msg.text, false, msg.timeStr);
                         break;
 
                     case 'reaction':
@@ -1834,13 +2339,18 @@
                 els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
             }
 
-            function appendChat(sender, text, isMe) {
-                const time = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+            function appendChat(sender, text, isMe, timeStr = null, skipSave = false) {
+                const time = timeStr || new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
                 const div = document.createElement('div');
                 div.className = `msg-bubble ${isMe ? 'msg-me' : 'msg-peer'}`;
-                div.innerHTML = `<div class="msg-meta"><strong>${escapeHtml(sender)}</strong><span>${time}</span></div><div>${escapeHtml(text)}</div>`;
+                div.innerHTML = `<div class="msg-meta"><strong>${escapeHtml(sender)}</strong><span>${escapeHtml(time)}</span></div><div>${escapeHtml(text)}</div>`;
                 els.chatMessages.appendChild(div);
                 els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
+                if (!skipSave) {
+                    state.chatHistory.push({ sender, text, isMe, time });
+                    if (state.chatHistory.length > 100) state.chatHistory.shift();
+                    saveState(true);
+                }
             }
 
             function spawnEmoji(emoji, sender) {
@@ -1852,44 +2362,39 @@
                 setTimeout(() => el.remove(), 2600);
             }
 
-            // ==================== رویدادهای ویدیو و محافظت ضد بافر/ضد میت ====================
-            function markUserInteraction() {
-                state.lastUserInteraction = Date.now();
-            }
+            // ==================== رویدادهای ویدیو ====================
+            function markUserInteraction() { state.lastUserInteraction = Date.now(); }
 
             els.video.addEventListener('loadedmetadata', () => {
-                hideEmptyPlaceholder();
+                els.emptyPlaceholder.style.display = 'none';
                 els.durationTime.textContent = formatTime(els.video.duration);
                 els.seekBar.max = els.video.duration || 100;
+                if (state.pendingSeekTime != null && state.pendingSeekTime > 0 && state.pendingSeekTime < (els.video.duration || Infinity)) {
+                    suppressOutgoing(1200);
+                    els.video.currentTime = state.pendingSeekTime;
+                    state.pendingSeekTime = null;
+                }
                 checkVideoCodecHealth();
             });
 
-            els.video.addEventListener('loadeddata', () => {
-                hideEmptyPlaceholder();
+            els.video.addEventListener('loadeddata', checkVideoCodecHealth);
+            els.video.addEventListener('playing', () => {
+                state.isBuffering = false;
                 checkVideoCodecHealth();
+                setSyncHealth(state.isSoftAdjusting ? 'adjusting' : 'synced', state.isSoftAdjusting ? 'تنظیم نرم سرعت...' : 'همگام');
             });
-
             els.video.addEventListener('waiting', () => {
                 state.isBuffering = true;
                 setSyncHealth('buffering', 'در حال بافر...');
             });
-
-            els.video.addEventListener('playing', () => {
-                state.isBuffering = false;
-                setSyncHealth(state.isSoftAdjusting ? 'adjusting' : 'synced', state.isSoftAdjusting ? 'تنظیم نرم سرعت...' : 'همگام');
-            });
-
-            els.video.addEventListener('canplay', () => {
-                state.isBuffering = false;
-            });
+            els.video.addEventListener('canplay', () => { state.isBuffering = false; });
 
             els.video.addEventListener('timeupdate', () => {
                 if (!state.isSeekingUI) {
                     const cur = els.video.currentTime || 0;
                     els.currentTime.textContent = formatTime(cur);
-                    if (els.video.duration) {
-                        els.seekBar.value = cur;
-                    }
+                    if (els.video.duration) els.seekBar.value = cur;
+                    saveState(false); // ذخیره با تأخیر ۲ ثانیه‌ای
                 }
             });
 
@@ -1898,19 +2403,15 @@
                 state.wasPlaying = true;
                 requestWakeLock();
                 if (isOutgoingSuppressed()) return;
-                sendP2P({ type: 'play', time: els.video.currentTime || 0, actor: state.nickname });
+                sendMessage({ type: 'play', time: els.video.currentTime || 0, actor: state.nickname });
             });
 
             els.video.addEventListener('pause', () => {
                 updatePlayPauseUI();
                 if (isOutgoingSuppressed()) return;
-
-                // هرگز هنگام بافر شدن، پیام توقف ارسال نکن
                 if (state.isBuffering || els.video.readyState < 3) return;
 
                 const isIntentional = (Date.now() - state.lastUserInteraction) < 900;
-
-                // حالت میت (ضد قطع): فقط به صورت محلی ادامه بده و پیام play برای دوست نفرست
                 if (state.meetMode && !isIntentional && state.wasPlaying && !els.video.ended) {
                     showSyncPill('توقف خودکار میت خنثی شد — ادامه پخش...');
                     setTimeout(() => {
@@ -1921,137 +2422,100 @@
                     }, 350);
                     return;
                 }
-
                 state.wasPlaying = false;
                 releaseWakeLock();
-                sendP2P({ type: 'pause', time: els.video.currentTime || 0, actor: state.nickname });
+                saveState(true);
+                sendMessage({ type: 'pause', time: els.video.currentTime || 0, actor: state.nickname });
             });
 
             els.video.addEventListener('seeked', () => {
-                if (isOutgoingSuppressed()) return;
-                if (state.isBuffering || els.video.readyState < 2) return;
-                sendP2P({ type: 'seek', time: els.video.currentTime || 0, actor: state.nickname });
+                if (isOutgoingSuppressed() || state.isBuffering || els.video.readyState < 2) return;
+                saveState(true);
+                sendMessage({ type: 'seek', time: els.video.currentTime || 0, actor: state.nickname });
             });
 
-            // کلیک روی تصویر ویدیو برای پخش/توقف سریع
             els.video.addEventListener('click', () => {
                 if (!els.video.src || state.nativeControls) return;
                 markUserInteraction();
-                if (els.video.paused) tryPlayVideo();
-                else els.video.pause();
+                if (els.video.paused) tryPlayVideo(); else els.video.pause();
             });
 
-            // ==================== کنترلر اختصاصی و دکمه‌ها ====================
+            // ==================== کنترلر اختصاصی ====================
             els.playPauseBtn.addEventListener('click', () => {
                 if (!els.video.src) { showToast('ابتدا لینک یا فایل ویدیو را انتخاب کنید.', 'warning'); return; }
                 markUserInteraction();
-                if (els.video.paused) tryPlayVideo();
-                else els.video.pause();
+                if (els.video.paused) tryPlayVideo(); else els.video.pause();
             });
-
             els.back10Btn.addEventListener('click', () => {
                 if (!els.video.src) return;
                 markUserInteraction();
-                const target = Math.max(0, (els.video.currentTime || 0) - 10);
-                els.video.currentTime = target;
+                els.video.currentTime = Math.max(0, (els.video.currentTime || 0) - 10);
             });
-
             els.fwd10Btn.addEventListener('click', () => {
                 if (!els.video.src) return;
                 markUserInteraction();
-                const dur = els.video.duration || 999999;
-                const target = Math.min(dur, (els.video.currentTime || 0) + 10);
-                els.video.currentTime = target;
+                els.video.currentTime = Math.min(els.video.duration || 999999, (els.video.currentTime || 0) + 10);
             });
-
             els.seekBar.addEventListener('input', () => {
                 state.isSeekingUI = true;
                 els.currentTime.textContent = formatTime(Number(els.seekBar.value));
             });
-
             els.seekBar.addEventListener('change', () => {
                 state.isSeekingUI = false;
                 if (!els.video.src) return;
                 markUserInteraction();
                 els.video.currentTime = Number(els.seekBar.value);
             });
-
             els.volumeSlider.addEventListener('input', () => {
                 els.video.volume = Number(els.volumeSlider.value);
                 els.video.muted = els.video.volume === 0;
             });
-
             els.muteBtn.addEventListener('click', () => {
                 els.video.muted = !els.video.muted;
                 els.volumeSlider.value = els.video.muted ? 0 : (els.video.volume || 1);
             });
-
             els.speedSelect.addEventListener('change', () => {
                 state.baseRate = Number(els.speedSelect.value) || 1;
                 state.isSoftAdjusting = false;
                 els.video.playbackRate = state.baseRate;
-                if (!isOutgoingSuppressed()) {
-                    sendP2P({ type: 'rate', rate: state.baseRate, actor: state.nickname });
-                }
+                saveState(true);
+                if (!isOutgoingSuppressed()) sendMessage({ type: 'rate', rate: state.baseRate, actor: state.nickname });
             });
-
             els.nativeCtrlBtn.addEventListener('click', () => {
                 state.nativeControls = !state.nativeControls;
                 els.video.controls = state.nativeControls;
                 els.nativeCtrlBtn.classList.toggle('active', state.nativeControls);
             });
-
             els.fullscreenBtn.addEventListener('click', () => {
                 if (!document.fullscreenElement) {
                     if (els.videoWrapper.requestFullscreen) els.videoWrapper.requestFullscreen();
                     else if (els.video.webkitEnterFullscreen) els.video.webkitEnterFullscreen();
-                } else {
-                    document.exitFullscreen();
-                }
+                } else document.exitFullscreen();
             });
-
             els.pipBtn.addEventListener('click', async () => {
                 if (!els.video.src) { showToast('ابتدا ویدیو را بارگذاری کنید.', 'warning'); return; }
                 try {
-                    if (document.pictureInPictureElement) {
-                        await document.exitPictureInPicture();
-                    } else if (els.video.requestPictureInPicture) {
-                        await els.video.requestPictureInPicture();
-                    } else {
-                        showToast('مرورگر شما از تصویر در تصویر پشتیبانی نمی‌کند.', 'warning');
-                    }
-                } catch (e) {
-                    showToast('ابتدا ویدیو را پخش کنید و سپس دکمه تصویر در تصویر را بزنید.', 'warning');
-                }
+                    if (document.pictureInPictureElement) await document.exitPictureInPicture();
+                    else if (els.video.requestPictureInPicture) await els.video.requestPictureInPicture();
+                    else showToast('مرورگر شما از تصویر در تصویر پشتیبانی نمی‌کند.', 'warning');
+                } catch (e) { showToast('ابتدا ویدیو را پخش کنید و دوباره بزنید.', 'warning'); }
             });
-
             els.manualSyncBtn.addEventListener('click', () => {
-                if (!state.connected) { showToast('ابتدا به دوست خود متصل شوید.', 'warning'); return; }
+                if (!state.connected) { showToast('ابتدا وارد اتاق شوید.', 'warning'); return; }
                 if (state.isHost) {
-                    sendP2P({
-                        type: 'heartbeat',
-                        time: els.video.currentTime || 0,
-                        playing: !els.video.paused,
-                        rate: state.baseRate,
-                        force: true
-                    });
+                    sendMessage({ type: 'heartbeat', time: els.video.currentTime || 0, playing: !els.video.paused, rate: state.baseRate, force: true });
                     showToast('زمان پخش شما برای دوستتان ارسال شد.', 'success');
                 } else {
-                    sendP2P({ type: 'request_sync' });
+                    sendMessage({ type: 'request_sync' });
                     showToast('درخواست سینک فوری ارسال شد.', 'info');
                 }
             });
-
             els.unmutePill.addEventListener('click', () => {
                 els.video.muted = false;
                 els.unmutePill.classList.add('hidden');
             });
+            els.codecWarningClose.addEventListener('click', () => els.codecWarning.classList.add('hidden'));
 
-            els.codecWarningClose.addEventListener('click', () => {
-                els.codecWarning.classList.add('hidden');
-            });
-
-            // کلیدهای میانبر صفحه کلید
             document.addEventListener('keydown', (e) => {
                 if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
                 if (e.code === 'Space' || e.code === 'KeyK') {
@@ -2067,28 +2531,28 @@
                 }
             });
 
-            // ==================== رویدادهای هدر، بارگذاری و چت ====================
+            // ==================== رویدادهای هدر، سایدبار و مودال ====================
             els.nicknameInput.addEventListener('input', () => {
                 state.nickname = els.nicknameInput.value.trim() || 'کاربر';
+                saveState(false);
             });
-
             els.meetModeBtn.addEventListener('click', () => {
                 state.meetMode = !state.meetMode;
                 els.meetModeBtn.classList.toggle('off', !state.meetMode);
                 els.meetModeText.textContent = state.meetMode ? 'حالت میت (ضد قطع): فعال' : 'حالت میت (ضد قطع): خاموش';
-                showToast(state.meetMode ? 'حالت ضد قطع در تماس فعال شد.' : 'حالت ضد قطع خاموش شد.', 'info');
+                saveState(true);
             });
-
             els.voiceCallBtn.addEventListener('click', toggleVoiceCall);
+            els.clearSessionBtn.addEventListener('click', clearSavedSession);
+            els.copyInviteHeaderBtn.addEventListener('click', () => copyText(getInviteUrl(state.roomCode), 'لینک دعوت مستقیم کپی شد!'));
 
             els.loadUrlBtn.addEventListener('click', () => {
                 const url = els.videoUrlInput.value.trim();
                 if (!url) { showToast('لینک مستقیم ویدیو را وارد کنید.', 'warning'); return; }
                 markUserInteraction();
                 loadVideoSource(url, 'لینک مستقیم', true);
-                sendP2P({ type: 'load_url', url, title: 'لینک مستقیم', time: 0, playing: true, rate: state.baseRate, actor: state.nickname });
+                sendMessage({ type: 'load_url', url, title: 'لینک مستقیم', time: 0, playing: true, rate: state.baseRate, actor: state.nickname });
             });
-
             els.localVideoBtn.addEventListener('click', () => els.localVideoInput.click());
             els.localVideoInput.addEventListener('change', (e) => {
                 const file = e.target.files && e.target.files[0];
@@ -2097,16 +2561,14 @@
                 showToast(`فایل «${file.name}» بارگذاری شد.`, 'success');
                 e.target.value = '';
             });
-
             document.querySelectorAll('.sample-btn').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     markUserInteraction();
                     els.videoUrlInput.value = btn.dataset.url;
                     loadVideoSource(btn.dataset.url, btn.dataset.title, true);
-                    sendP2P({ type: 'load_url', url: btn.dataset.url, title: btn.dataset.title, time: 0, playing: true, rate: state.baseRate, actor: state.nickname });
+                    sendMessage({ type: 'load_url', url: btn.dataset.url, title: btn.dataset.title, time: 0, playing: true, rate: state.baseRate, actor: state.nickname });
                 });
             });
-
             els.subtitleBtn.addEventListener('click', () => els.subtitleInput.click());
             els.subtitleInput.addEventListener('change', (e) => {
                 const file = e.target.files && e.target.files[0];
@@ -2115,42 +2577,86 @@
                 reader.onload = () => {
                     const vtt = convertSrtToVtt(decodeSubtitleBuffer(reader.result));
                     applyVttSubtitle(vtt, file.name);
-                    sendP2P({ type: 'subtitle', vtt, name: file.name, actor: state.nickname });
+                    sendMessage({ type: 'subtitle', vtt, name: file.name, actor: state.nickname });
                 };
                 reader.readAsArrayBuffer(file);
                 e.target.value = '';
             });
 
+            // تب‌های سایدبار
+            els.tabChatBtn.addEventListener('click', () => {
+                els.tabChatBtn.classList.add('active');
+                els.tabPlaylistBtn.classList.remove('active');
+                els.panelChat.classList.remove('hidden');
+                els.panelPlaylist.classList.add('hidden');
+            });
+            els.tabPlaylistBtn.addEventListener('click', () => {
+                els.tabPlaylistBtn.classList.add('active');
+                els.tabChatBtn.classList.remove('active');
+                els.panelPlaylist.classList.remove('hidden');
+                els.panelChat.classList.add('hidden');
+            });
+
             document.querySelectorAll('.react-btn').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     spawnEmoji(btn.dataset.emoji, state.nickname);
-                    sendP2P({ type: 'reaction', emoji: btn.dataset.emoji, sender: state.nickname });
+                    sendMessage({ type: 'reaction', emoji: btn.dataset.emoji, sender: state.nickname });
                 });
             });
-
             els.chatForm.addEventListener('submit', (e) => {
                 e.preventDefault();
                 const text = els.chatInput.value.trim();
                 if (!text) return;
                 els.chatInput.value = '';
-                appendChat(state.nickname, text, true);
-                sendP2P({ type: 'chat', sender: state.nickname, text });
+                const timeStr = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+                appendChat(state.nickname, text, true, timeStr);
+                sendMessage({ type: 'chat', sender: state.nickname, text, timeStr });
+            });
+            els.playlistForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const url = els.plUrlInput.value.trim();
+                const title = els.plTitleInput.value.trim() || `قسمت ${state.playlist.length + 1}`;
+                if (!url) { showToast('لینک ویدیو را وارد کنید.', 'warning'); return; }
+                state.playlist.push({ id: Date.now().toString(36), title, url });
+                els.plTitleInput.value = '';
+                els.plUrlInput.value = '';
+                renderPlaylist();
+                saveState(true);
+                sendMessage({ type: 'playlist_sync', playlist: state.playlist });
             });
 
-            // ==================== مودال اتصال P2P ====================
+            // مودال اتصال
             els.openConnectBtn.addEventListener('click', () => els.connectModal.classList.remove('hidden'));
             els.closeModalBtn.addEventListener('click', () => els.connectModal.classList.add('hidden'));
             els.disconnectBtn.addEventListener('click', () => disconnectAll(false));
 
+            els.mtabEasy.addEventListener('click', () => {
+                els.mtabEasy.classList.add('active');
+                els.mtabManual.classList.remove('active');
+                els.easyTabContent.classList.remove('hidden');
+                els.manualTabContent.classList.add('hidden');
+            });
+            els.mtabManual.addEventListener('click', () => {
+                els.mtabManual.classList.add('active');
+                els.mtabEasy.classList.remove('active');
+                els.manualTabContent.classList.remove('hidden');
+                els.easyTabContent.classList.add('hidden');
+            });
+
+            els.createEasyRoomBtn.addEventListener('click', () => connectEasyRoom(generateRoomCode(), true));
+            els.copyEasyLinkBtn.addEventListener('click', () => copyText(getInviteUrl(state.roomCode), 'لینک دعوت کپی شد!'));
+            els.copyEasyCodeBtn.addEventListener('click', () => copyText(state.roomCode, 'کد اتاق کپی شد!'));
+            els.joinEasyRoomBtn.addEventListener('click', () => connectEasyRoom(els.joinEasyCodeInput.value, false));
+
             els.roleHostBtn.addEventListener('click', () => {
-                els.roleHostBtn.className = 'btn btn-primary';
-                els.roleGuestBtn.className = 'btn btn-secondary';
+                els.roleHostBtn.className = 'btn btn-primary btn-sm';
+                els.roleGuestBtn.className = 'btn btn-secondary btn-sm';
                 els.hostFlow.classList.remove('hidden');
                 els.guestFlow.classList.add('hidden');
             });
             els.roleGuestBtn.addEventListener('click', () => {
-                els.roleGuestBtn.className = 'btn btn-primary';
-                els.roleHostBtn.className = 'btn btn-secondary';
+                els.roleGuestBtn.className = 'btn btn-primary btn-sm';
+                els.roleHostBtn.className = 'btn btn-secondary btn-sm';
                 els.guestFlow.classList.remove('hidden');
                 els.hostFlow.classList.add('hidden');
             });
@@ -2158,59 +2664,102 @@
             els.createOfferBtn.addEventListener('click', async () => {
                 try {
                     els.createOfferBtn.disabled = true;
-                    els.createOfferBtn.textContent = 'در حال ساخت کد...';
-                    updateConnUI('waiting', 'در انتظار پاسخ...');
-                    const pc = setupPeer(true);
+                    const pc = setupManualPeer(true);
                     const offer = await pc.createOffer();
                     await pc.setLocalDescription(offer);
                     await waitForIce(pc, 3000);
                     els.hostOfferOut.value = encodeSignal({ type: pc.localDescription.type, sdp: pc.localDescription.sdp });
-                    showToast('کد دعوت ساخته شد! کپی کرده و برای دوستتان بفرستید.', 'success');
-                } catch (e) {
-                    showToast('خطا در ساخت کد دعوت.', 'error');
-                } finally {
-                    els.createOfferBtn.disabled = false;
-                    els.createOfferBtn.textContent = 'ساخت کد دعوت';
-                }
+                    showToast('کد دعوت ساخته شد!', 'success');
+                } catch (e) { showToast('خطا در ساخت کد.', 'error'); }
+                finally { els.createOfferBtn.disabled = false; }
             });
-
             els.applyAnswerBtn.addEventListener('click', async () => {
                 const raw = els.hostAnswerIn.value.trim();
-                if (!raw || !state.pc) { showToast('ابتدا کد دعوت بسازید و سپس کد پاسخ را وارد کنید.', 'warning'); return; }
-                try {
-                    await state.pc.setRemoteDescription(new RTCSessionDescription(decodeSignal(raw)));
-                    showToast('در حال اتصال مستقیم...', 'info');
-                } catch (e) {
-                    showToast('کد پاسخ نامعتبر است.', 'error');
-                }
+                if (!raw || !state.pc) return;
+                try { await state.pc.setRemoteDescription(new RTCSessionDescription(decodeSignal(raw))); }
+                catch (e) { showToast('کد پاسخ نامعتبر است.', 'error'); }
             });
-
             els.createAnswerBtn.addEventListener('click', async () => {
                 const raw = els.guestOfferIn.value.trim();
-                if (!raw) { showToast('ابتدا کد دعوت میزبان را پیست کنید.', 'warning'); return; }
+                if (!raw) return;
                 try {
                     els.createAnswerBtn.disabled = true;
-                    els.createAnswerBtn.textContent = 'در حال ساخت کد پاسخ...';
-                    updateConnUI('waiting', 'در انتظار تایید میزبان...');
-                    const pc = setupPeer(false);
+                    const pc = setupManualPeer(false);
                     await pc.setRemoteDescription(new RTCSessionDescription(decodeSignal(raw)));
                     const answer = await pc.createAnswer();
                     await pc.setLocalDescription(answer);
                     await waitForIce(pc, 3000);
                     els.guestAnswerOut.value = encodeSignal({ type: pc.localDescription.type, sdp: pc.localDescription.sdp });
-                    showToast('کد پاسخ ساخته شد! برای میزبان بفرستید.', 'success');
-                } catch (e) {
-                    showToast('کد دعوت نامعتبر است.', 'error');
-                } finally {
-                    els.createAnswerBtn.disabled = false;
-                    els.createAnswerBtn.textContent = 'ساخت کد پاسخ';
-                }
+                    showToast('کد پاسخ ساخته شد!', 'success');
+                } catch (e) { showToast('کد دعوت نامعتبر است.', 'error'); }
+                finally { els.createAnswerBtn.disabled = false; }
             });
-
             els.copyOfferBtn.addEventListener('click', () => copyText(els.hostOfferOut.value, 'کد دعوت کپی شد!'));
             els.copyAnswerBtn.addEventListener('click', () => copyText(els.guestAnswerOut.value, 'کد پاسخ کپی شد!'));
             els.pasteOfferBtn.addEventListener('click', () => pasteInto(els.guestOfferIn));
             els.pasteAnswerBtn.addEventListener('click', () => pasteInto(els.hostAnswerIn));
+
+            // ذخیره هنگام بستن یا رفرش صفحه
+            window.addEventListener('pagehide', () => saveState(true));
+            window.addEventListener('beforeunload', () => saveState(true));
+
+            // ==================== بازیابی خودکار هنگام بارگذاری صفحه ====================
+            function initAndRestore() {
+                let saved = null;
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) saved = JSON.parse(raw);
+                } catch (e) {}
+
+                const urlRoom = new URLSearchParams(window.location.search).get('room');
+
+                if (saved) {
+                    if (saved.nickname) {
+                        state.nickname = saved.nickname;
+                        els.nicknameInput.value = saved.nickname;
+                    }
+                    if (typeof saved.meetMode === 'boolean') {
+                        state.meetMode = saved.meetMode;
+                        els.meetModeBtn.classList.toggle('off', !state.meetMode);
+                        els.meetModeText.textContent = state.meetMode ? 'حالت میت (ضد قطع): فعال' : 'حالت میت (ضد قطع): خاموش';
+                    }
+                    if (saved.baseRate) {
+                        state.baseRate = saved.baseRate;
+                        els.speedSelect.value = String(saved.baseRate);
+                        els.video.playbackRate = state.baseRate;
+                    }
+                    if (Array.isArray(saved.chatHistory) && saved.chatHistory.length) {
+                        state.chatHistory = saved.chatHistory;
+                        els.chatMessages.innerHTML = '';
+                        saved.chatHistory.forEach((m) => appendChat(m.sender, m.text, m.isMe, m.time, true));
+                    }
+                    if (Array.isArray(saved.playlist) && saved.playlist.length) {
+                        state.playlist = saved.playlist;
+                        renderPlaylist();
+                    }
+                    if (saved.subtitleData && saved.subtitleData.vtt) {
+                        applyVttSubtitle(saved.subtitleData.vtt, saved.subtitleData.name, true);
+                    }
+                    if (saved.currentUrl) {
+                        els.videoUrlInput.value = saved.currentUrl;
+                        loadVideoSource(saved.currentUrl, saved.currentTitle || 'ویدیو قبلی', false, saved.currentTime || 0);
+                    }
+                    if (saved.currentUrl || (saved.chatHistory && saved.chatHistory.length) || saved.roomCode) {
+                        showToast('اطلاعات قبلی بازیابی شد', 'info');
+                    }
+                }
+
+                // ورود خودکار به اتاق از طریق لینک دعوت یا بازیابی اتاق قبلی
+                if (urlRoom && urlRoom.trim().length >= 3) {
+                    const code = urlRoom.trim().toUpperCase();
+                    const keepHost = Boolean(saved && saved.roomCode === code && saved.isHost);
+                    connectEasyRoom(code, keepHost);
+                } else if (saved && saved.transportMode === 'easy' && saved.roomCode) {
+                    connectEasyRoom(saved.roomCode, Boolean(saved.isHost));
+                }
+            }
+
+            initAndRestore();
         })();
     </script>
 </body>
