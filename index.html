@@ -3,30 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>انی‌سینک (AniSync) | تماشای همزمان انیمه</title>
+    <title>انی‌سینک (AniSync) | HyperOS Edition</title>
     <style>
-        /* ==================== متغیرها و پایه طراحی ==================== */
+        /* ==================== متغیرهای طراحی Xiaomi HyperOS (Dark Mode) ==================== */
         :root {
-            --bg-main: #0b0f19;
-            --bg-card: #131a2a;
-            --bg-elevated: #1b243b;
-            --bg-input: #0d1322;
-            --border-subtle: rgba(255, 255, 255, 0.08);
-            --border-strong: rgba(255, 255, 255, 0.16);
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --text-muted: #64748b;
-            --accent-purple: #7c3aed;
-            --accent-indigo: #4f46e5;
-            --accent-cyan: #06b6d4;
-            --accent-emerald: #10b981;
-            --accent-rose: #f43f5e;
-            --accent-amber: #f59e0b;
-            --radius-lg: 16px;
-            --radius-md: 12px;
-            --radius-sm: 9px;
+            --bg-obsidian: #05060a;
+            --glass-bg: rgba(28, 30, 38, 0.65);
+            --glass-bg-elevated: rgba(42, 45, 58, 0.72);
+            --glass-bg-input: rgba(16, 18, 24, 0.72);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-border-strong: rgba(255, 255, 255, 0.18);
+            --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+            --mi-blue: #0D84FF;
+            --mi-blue-glow: rgba(13, 132, 255, 0.38);
+            --mi-green: #30D158;
+            --mi-green-glow: rgba(48, 209, 88, 0.35);
+            --mi-cyan: #32ADE6;
+            --mi-indigo: #5E5CE6;
+            --mi-amber: #FF9F0A;
+            --mi-red: #FF453A;
+
+            --text-primary: #F5F7FA;
+            --text-secondary: rgba(235, 240, 250, 0.68);
+            --text-muted: rgba(235, 240, 250, 0.42);
+
+            --radius-squircle: 26px;
+            --radius-tile: 22px;
+            --radius-md: 16px;
             --radius-pill: 9999px;
-            --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.42);
+            --spring: cubic-bezier(0.22, 1, 0.36, 1);
             --font-sans: Tahoma, 'Segoe UI', system-ui, -apple-system, sans-serif;
         }
 
@@ -34,17 +40,20 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+            -webkit-tap-highlight-color: transparent;
         }
 
         html, body {
             width: 100%;
             min-height: 100vh;
             overflow-x: hidden;
-            background-color: var(--bg-main);
+            background-color: var(--bg-obsidian);
+            /* پس‌زمینه شفق قطبی (Ambient Mesh Wallpaper) شبیه HyperOS */
             background-image:
-                radial-gradient(circle at 12% 8%, rgba(124, 58, 237, 0.16), transparent 38%),
-                radial-gradient(circle at 88% 18%, rgba(6, 182, 212, 0.11), transparent 36%),
-                radial-gradient(circle at 50% 95%, rgba(79, 70, 229, 0.1), transparent 45%);
+                radial-gradient(circle at 15% 10%, rgba(13, 132, 255, 0.22), transparent 42%),
+                radial-gradient(circle at 85% 15%, rgba(94, 92, 230, 0.20), transparent 40%),
+                radial-gradient(circle at 50% 92%, rgba(50, 173, 230, 0.14), transparent 48%);
+            background-attachment: fixed;
             color: var(--text-primary);
             font-family: var(--font-sans);
             font-size: 14px;
@@ -62,15 +71,15 @@
             cursor: pointer;
             border: none;
             background: transparent;
-            transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+            transition: transform 0.22s var(--spring), background-color 0.24s var(--spring), border-color 0.24s var(--spring), box-shadow 0.24s var(--spring), opacity 0.2s ease;
         }
 
         button:active:not(:disabled) {
-            transform: scale(0.97);
+            transform: scale(0.95);
         }
 
         button:disabled {
-            opacity: 0.48;
+            opacity: 0.45;
             cursor: not-allowed;
         }
 
@@ -84,10 +93,10 @@
             display: none !important;
         }
 
-        /* ==================== کانتینر اصلی ==================== */
+        /* ==================== کانتینر و کارت‌های شیشه‌ای HyperOS ==================== */
         .app-shell {
             width: 100%;
-            max-width: 1400px;
+            max-width: 1420px;
             margin: 0 auto;
             padding: 14px;
             display: flex;
@@ -95,170 +104,288 @@
             gap: 14px;
         }
 
-        .card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-card);
+        .hyper-glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-highlight), 0 18px 42px rgba(0, 0, 0, 0.45);
+            border-radius: var(--radius-squircle);
         }
 
-        /* ==================== هدر ==================== */
-        .app-header {
-            padding: 12px 16px;
+        /* ==================== نوار بالایی و HyperIsland (کپسول پویا) ==================== */
+        .top-bar {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 12px;
+            padding: 10px 16px;
         }
 
-        .brand {
+        .brand-wrap {
             display: flex;
             align-items: center;
-            gap: 10px;
-            min-width: 0;
+            gap: 11px;
         }
 
-        .brand-logo {
-            width: 40px;
-            height: 40px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+        .hyper-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 15px;
+            background: linear-gradient(145deg, var(--mi-blue), var(--mi-indigo));
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35);
+            box-shadow: 0 8px 22px var(--mi-blue-glow), inset 0 1px 1px rgba(255, 255, 255, 0.35);
             flex-shrink: 0;
         }
 
-        .brand-text h1 {
-            font-size: 1.02rem;
+        .brand-title h1 {
+            font-size: 1.05rem;
             font-weight: 800;
-            line-height: 1.25;
+            letter-spacing: -0.01em;
+            line-height: 1.2;
         }
 
-        .brand-text p {
+        .brand-title span {
             font-size: 0.72rem;
             color: var(--text-secondary);
         }
 
-        .header-controls {
-            display: flex;
-            flex-wrap: wrap;
+        /* کپسول شناور HyperIsland */
+        .hyper-island {
+            display: inline-flex;
             align-items: center;
-            gap: 7px;
-        }
-
-        .pill-input-wrap {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--bg-input);
-            border: 1px solid var(--border-subtle);
+            gap: 10px;
+            padding: 7px 14px;
             border-radius: var(--radius-pill);
-            padding: 5px 11px;
+            background: rgba(10, 11, 16, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            transition: all 0.35s var(--spring);
         }
 
-        .pill-input-wrap label {
-            font-size: 0.74rem;
-            color: var(--text-secondary);
+        .island-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            transition: all 0.3s var(--spring);
+        }
+
+        .island-dot.connected {
+            background: var(--mi-green);
+            box-shadow: 0 0 12px var(--mi-green);
+        }
+
+        .island-status {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-primary);
             white-space: nowrap;
         }
 
-        .pill-input-wrap input {
+        .island-room-badge {
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 9px;
+            border-radius: var(--radius-pill);
+            background: rgba(13, 132, 255, 0.22);
+            color: #7cc4ff;
+            border: 1px solid rgba(13, 132, 255, 0.38);
+            direction: ltr;
+            letter-spacing: 0.08em;
+        }
+
+        .top-right-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--glass-bg-input);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-pill);
+            padding: 6px 12px;
+        }
+
+        .user-pill label {
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+        }
+
+        .user-pill input {
             background: transparent;
             border: none;
-            width: 84px;
+            width: 82px;
             font-size: 0.8rem;
+            font-weight: 700;
             color: var(--text-primary);
         }
 
-        /* ==================== دکمه‌ها ==================== */
+        /* ==================== دکمه‌های پایه HyperOS ==================== */
         .btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
-            padding: 8px 14px;
-            border-radius: var(--radius-md);
+            gap: 7px;
+            padding: 9px 16px;
+            border-radius: var(--radius-pill);
             font-size: 0.8rem;
             font-weight: 700;
             white-space: nowrap;
             border: 1px solid transparent;
         }
 
-        .btn-pill {
-            border-radius: var(--radius-pill);
-            padding: 6px 12px;
-            font-size: 0.76rem;
-        }
-
         .btn-sm {
-            padding: 6px 10px;
+            padding: 7px 12px;
             font-size: 0.76rem;
-            border-radius: var(--radius-sm);
         }
 
-        .btn-primary {
-            background: linear-gradient(135deg, var(--accent-purple), var(--accent-indigo));
+        .btn-mi-blue {
+            background: var(--mi-blue);
             color: #fff;
-            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.32);
+            box-shadow: 0 6px 18px var(--mi-blue-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
         }
 
-        .btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
+        .btn-mi-blue:hover:not(:disabled) {
+            background: #2390ff;
+        }
 
-        .btn-secondary {
-            background: var(--bg-elevated);
-            border-color: var(--border-subtle);
+        .btn-mi-green {
+            background: var(--mi-green);
+            color: #05140a;
+            box-shadow: 0 6px 18px var(--mi-green-glow);
+        }
+
+        .btn-glass {
+            background: var(--glass-bg-elevated);
+            border-color: var(--glass-border);
             color: var(--text-primary);
         }
 
-        .btn-secondary:hover:not(:disabled) {
-            background: #24304e;
-            border-color: var(--border-strong);
+        .btn-glass:hover:not(:disabled) {
+            background: rgba(58, 62, 78, 0.82);
+            border-color: var(--glass-border-strong);
         }
-
-        .btn-cyan {
-            background: rgba(6, 182, 212, 0.16);
-            border-color: rgba(6, 182, 212, 0.38);
-            color: #67e8f9;
-        }
-
-        .btn-cyan:hover:not(:disabled) { background: rgba(6, 182, 212, 0.26); }
-
-        .btn-emerald {
-            background: rgba(16, 185, 129, 0.16);
-            border-color: rgba(16, 185, 129, 0.4);
-            color: #6ee7b7;
-        }
-
-        .btn-emerald:hover:not(:disabled) { background: rgba(16, 185, 129, 0.26); }
-
-        .btn-rose {
-            background: rgba(244, 63, 94, 0.15);
-            border-color: rgba(244, 63, 94, 0.36);
-            color: #fda4af;
-        }
-
-        .btn-rose:hover:not(:disabled) { background: rgba(244, 63, 94, 0.25); }
 
         .btn-amber {
-            background: rgba(245, 158, 11, 0.18);
-            border-color: rgba(245, 158, 11, 0.42);
-            color: #fcd34d;
+            background: rgba(255, 159, 10, 0.18);
+            border-color: rgba(255, 159, 10, 0.42);
+            color: #ffd166;
         }
 
-        .status-dot {
-            width: 8px;
-            height: 8px;
+        .btn-red {
+            background: rgba(255, 69, 58, 0.18);
+            border-color: rgba(255, 69, 58, 0.4);
+            color: #ff8a80;
+        }
+
+        /* ==================== مرکز کنترل HyperOS (Control Center Quick Tiles) ==================== */
+        .control-center {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        @media (max-width: 1024px) {
+            .control-center {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 540px) {
+            .control-center {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+        }
+
+        .cc-tile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: var(--radius-tile);
+            background: var(--glass-bg);
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-highlight), 0 10px 24px rgba(0, 0, 0, 0.28);
+            text-align: right;
+            min-width: 0;
+        }
+
+        .cc-tile:hover:not(:disabled) {
+            background: rgba(42, 46, 60, 0.78);
+            border-color: var(--glass-border-strong);
+        }
+
+        .cc-tile.active-blue {
+            background: var(--mi-blue);
+            border-color: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 10px 24px var(--mi-blue-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            color: #fff;
+        }
+
+        .cc-tile.active-green {
+            background: var(--mi-green);
+            border-color: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 10px 24px var(--mi-green-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            color: #06180c;
+        }
+
+        .cc-tile.active-red {
+            background: var(--mi-red);
+            border-color: rgba(255, 255, 255, 0.25);
+            color: #fff;
+        }
+
+        .cc-icon-circle {
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
-            background: var(--text-muted);
-            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
         }
 
-        .status-dot.on {
-            background: var(--accent-emerald);
-            box-shadow: 0 0 8px var(--accent-emerald);
+        .cc-tile.active-green .cc-icon-circle {
+            background: rgba(0, 0, 0, 0.14);
+        }
+
+        .cc-tile.active-blue .cc-icon-circle {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .cc-meta {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .cc-title {
+            font-size: 0.78rem;
+            font-weight: 800;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .cc-sub {
+            font-size: 0.68rem;
+            opacity: 0.76;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         /* ==================== نوار لینک ویدیو ==================== */
@@ -270,21 +397,26 @@
             gap: 8px;
         }
 
-        .url-input {
-            flex: 1 1 250px;
+        .hyper-input {
+            flex: 1 1 260px;
             min-width: 0;
-            background: var(--bg-input);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 9px 12px;
+            background: var(--glass-bg-input);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-pill);
+            padding: 10px 16px;
             font-size: 0.82rem;
             color: var(--text-primary);
             direction: ltr;
             text-align: left;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .url-input:focus { border-color: var(--accent-purple); }
-        .url-input::placeholder {
+        .hyper-input:focus {
+            border-color: var(--mi-blue);
+            box-shadow: 0 0 0 3px rgba(13, 132, 255, 0.22);
+        }
+
+        .hyper-input::placeholder {
             color: var(--text-muted);
             direction: rtl;
             text-align: right;
@@ -306,7 +438,7 @@
 
         @media (min-width: 1024px) {
             .workspace {
-                grid-template-columns: minmax(0, 1fr) 340px;
+                grid-template-columns: minmax(0, 1fr) 360px;
             }
         }
 
@@ -323,10 +455,10 @@
             width: 100%;
             aspect-ratio: 16 / 9;
             background: #000;
-            border-radius: var(--radius-lg);
+            border-radius: var(--radius-squircle);
             overflow: hidden;
-            border: 1px solid var(--border-subtle);
-            box-shadow: var(--shadow-card);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6);
         }
 
         #videoPlayer {
@@ -347,13 +479,13 @@
             gap: 10px;
             padding: 20px;
             text-align: center;
-            background: radial-gradient(circle at center, rgba(19, 26, 42, 0.94), rgba(7, 10, 18, 0.98));
+            background: radial-gradient(circle at center, rgba(22, 26, 38, 0.92), rgba(5, 6, 10, 0.98));
             color: var(--text-secondary);
             z-index: 2;
         }
 
-        .player-empty strong { color: var(--text-primary); font-size: 0.96rem; }
-        .player-empty p { font-size: 0.78rem; max-width: 390px; }
+        .player-empty strong { color: var(--text-primary); font-size: 0.98rem; }
+        .player-empty p { font-size: 0.78rem; max-width: 400px; }
 
         .reaction-layer {
             position: absolute;
@@ -365,23 +497,23 @@
 
         .floating-emoji {
             position: absolute;
-            bottom: 14px;
-            font-size: 2rem;
-            animation: floatUp 2.2s ease-out forwards;
-            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+            bottom: 16px;
+            font-size: 2.1rem;
+            animation: floatUp 2.2s var(--spring) forwards;
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
         }
 
         @keyframes floatUp {
-            0% { transform: translateY(0) scale(0.7); opacity: 0; }
-            18% { opacity: 1; transform: translateY(-28px) scale(1.1); }
-            100% { transform: translateY(-220px) scale(1.25); opacity: 0; }
+            0% { transform: translateY(0) scale(0.6); opacity: 0; }
+            18% { opacity: 1; transform: translateY(-30px) scale(1.12); }
+            100% { transform: translateY(-230px) scale(1.25); opacity: 0; }
         }
 
         .player-badges {
             position: absolute;
-            top: 10px;
-            right: 10px;
-            left: 10px;
+            top: 12px;
+            right: 12px;
+            left: 12px;
             display: flex;
             flex-wrap: wrap;
             align-items: flex-start;
@@ -395,104 +527,123 @@
             pointer-events: auto;
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            padding: 6px 12px;
+            gap: 8px;
+            padding: 7px 14px;
             border-radius: var(--radius-pill);
-            font-size: 0.75rem;
+            font-size: 0.76rem;
             font-weight: 700;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
         }
 
         .pill-buffering {
-            background: rgba(15, 23, 42, 0.88);
-            border: 1px solid rgba(6, 182, 212, 0.45);
-            color: #67e8f9;
+            background: rgba(16, 18, 26, 0.86);
+            border: 1px solid rgba(50, 173, 230, 0.48);
+            color: #7cd4ff;
         }
 
         .pill-unmute {
-            background: rgba(245, 158, 11, 0.94);
-            color: #0b0f19;
+            background: rgba(255, 159, 10, 0.94);
+            color: #0b0d14;
             border: 1px solid rgba(255, 255, 255, 0.35);
-            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
+            box-shadow: 0 6px 18px rgba(255, 159, 10, 0.4);
         }
 
         .codec-banner {
             pointer-events: auto;
-            background: rgba(244, 63, 94, 0.94);
+            background: rgba(255, 69, 58, 0.92);
             color: #fff;
             border: 1px solid rgba(255, 255, 255, 0.25);
-            border-radius: var(--radius-md);
-            padding: 8px 12px;
-            font-size: 0.75rem;
+            border-radius: 18px;
+            padding: 9px 14px;
+            font-size: 0.76rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
             max-width: 100%;
+            backdrop-filter: blur(16px);
         }
 
         .spinner {
-            width: 13px;
-            height: 13px;
-            border: 2px solid rgba(103, 232, 249, 0.3);
-            border-top-color: #67e8f9;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(124, 212, 255, 0.3);
+            border-top-color: #7cd4ff;
             border-radius: 50%;
             animation: spin 0.75s linear infinite;
         }
 
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* ==================== کنترلر اختصاصی زیر ویدیو ==================== */
+        /* ==================== کنترلر و اسلایدرهای کپسولی ضخیم HyperOS ==================== */
         .controls-card {
-            padding: 12px 14px;
+            padding: 14px 16px;
             display: flex;
             flex-direction: column;
-            gap: 11px;
+            gap: 13px;
         }
 
         .scrubber-row {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             direction: ltr;
         }
 
         .time-label {
             font-size: 0.76rem;
+            font-weight: 700;
             font-variant-numeric: tabular-nums;
             color: var(--text-secondary);
             min-width: 44px;
             text-align: center;
         }
 
-        .range-slider {
+        /* اسلایدر کپسولی ضخیم HyperOS */
+        .hyper-slider {
             -webkit-appearance: none;
             appearance: none;
             width: 100%;
-            height: 6px;
-            border-radius: 999px;
-            background: linear-gradient(to right, var(--accent-purple) 0%, var(--accent-purple) var(--progress, 0%), #263354 var(--progress, 0%), #263354 100%);
+            height: 12px;
+            border-radius: var(--radius-pill);
+            background: linear-gradient(
+                to right,
+                var(--mi-blue) 0%,
+                var(--mi-blue) var(--progress, 0%),
+                rgba(255, 255, 255, 0.14) var(--progress, 0%),
+                rgba(255, 255, 255, 0.14) 100%
+            );
             cursor: pointer;
+            transition: height 0.2s var(--spring);
         }
 
-        .range-slider::-webkit-slider-thumb {
+        .hyper-slider:hover, .hyper-slider:active {
+            height: 15px;
+        }
+
+        .hyper-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 15px;
-            height: 15px;
+            width: 18px;
+            height: 18px;
             border-radius: 50%;
-            background: #fff;
-            border: 3px solid var(--accent-purple);
-            box-shadow: 0 0 8px rgba(124, 58, 237, 0.6);
+            background: #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+            transition: transform 0.2s var(--spring);
         }
 
-        .range-slider::-moz-range-thumb {
-            width: 15px;
-            height: 15px;
+        .hyper-slider:active::-webkit-slider-thumb {
+            transform: scale(1.18);
+        }
+
+        .hyper-slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
             border-radius: 50%;
-            background: #fff;
-            border: 3px solid var(--accent-purple);
+            border: none;
+            background: #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
         }
 
         .controls-bottom {
@@ -500,34 +651,41 @@
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            gap: 10px;
         }
 
         .controls-group {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
         }
 
-        .volume-wrap {
+        .volume-pill {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            background: var(--bg-elevated);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-sm);
-            padding: 5px 9px;
+            gap: 8px;
+            background: var(--glass-bg-elevated);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-pill);
+            padding: 6px 12px;
             direction: ltr;
         }
 
-        .volume-slider { width: 64px; height: 5px; }
+        .volume-slider {
+            width: 72px;
+            height: 10px;
+        }
+
+        .volume-slider:hover, .volume-slider:active {
+            height: 12px;
+        }
 
         .speed-select {
-            background: var(--bg-elevated);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-sm);
-            padding: 6px 8px;
+            background: var(--glass-bg-elevated);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-pill);
+            padding: 7px 12px;
             font-size: 0.76rem;
             font-weight: 700;
             color: var(--text-primary);
@@ -538,59 +696,67 @@
             display: flex;
             align-items: center;
             gap: 3px;
-            background: var(--bg-input);
-            border: 1px solid var(--border-subtle);
+            background: var(--glass-bg-input);
+            border: 1px solid var(--glass-border);
             border-radius: var(--radius-pill);
-            padding: 3px 6px;
+            padding: 4px 7px;
         }
 
         .emoji-btn {
-            width: 28px;
-            height: 28px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
-            font-size: 1rem;
+            font-size: 1.05rem;
             display: inline-flex;
             align-items: center;
             justify-content: center;
         }
 
-        .emoji-btn:hover { background: rgba(255, 255, 255, 0.1); transform: scale(1.14); }
+        .emoji-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: scale(1.16);
+        }
 
-        /* ==================== پنل کناری (چت و لیست پخش) ==================== */
+        /* ==================== پنل کناری (چت زنده و لیست پخش) ==================== */
         .side-panel {
             display: flex;
             flex-direction: column;
-            height: 520px;
+            height: 540px;
             overflow: hidden;
         }
 
         @media (max-width: 1023px) {
-            .side-panel { height: 420px; }
+            .side-panel { height: 440px; }
         }
 
-        .tabs-header {
+        .segmented-wrap {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .segmented-control {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            border-bottom: 1px solid var(--border-subtle);
-            background: rgba(11, 15, 25, 0.45);
+            gap: 4px;
+            background: var(--glass-bg-input);
+            padding: 4px;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--glass-border);
         }
 
-        .tab-btn {
-            padding: 12px;
-            font-size: 0.82rem;
+        .seg-btn {
+            padding: 8px 10px;
+            border-radius: var(--radius-pill);
+            font-size: 0.8rem;
             font-weight: 700;
             color: var(--text-secondary);
-            border-bottom: 2px solid transparent;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
+            text-align: center;
         }
 
-        .tab-btn.active {
-            color: var(--text-primary);
-            border-bottom-color: var(--accent-purple);
-            background: rgba(124, 58, 237, 0.08);
+        .seg-btn.active {
+            background: var(--mi-blue);
+            color: #fff;
+            box-shadow: 0 4px 14px var(--mi-blue-glow);
         }
 
         .tab-content {
@@ -606,33 +772,38 @@
             padding: 12px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 9px;
         }
 
         .chat-msg {
-            max-width: 88%;
-            padding: 8px 11px;
-            border-radius: 12px;
+            max-width: 86%;
+            padding: 9px 13px;
+            border-radius: 20px;
+            border-bottom-right-radius: 6px;
             font-size: 0.8rem;
             word-break: break-word;
-            background: var(--bg-elevated);
-            border: 1px solid var(--border-subtle);
+            background: var(--glass-bg-elevated);
+            border: 1px solid var(--glass-border);
             align-self: flex-start;
         }
 
         .chat-msg.me {
-            background: linear-gradient(135deg, rgba(124, 58, 237, 0.32), rgba(79, 70, 229, 0.28));
-            border-color: rgba(124, 58, 237, 0.4);
+            background: var(--mi-blue);
+            border-color: rgba(255, 255, 255, 0.22);
+            color: #fff;
+            border-bottom-right-radius: 20px;
+            border-bottom-left-radius: 6px;
             align-self: flex-end;
+            box-shadow: 0 6px 16px var(--mi-blue-glow);
         }
 
         .chat-msg.system {
             align-self: center;
-            background: rgba(6, 182, 212, 0.1);
-            border-color: rgba(6, 182, 212, 0.25);
-            color: #67e8f9;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--glass-border);
+            color: var(--text-secondary);
             font-size: 0.72rem;
-            padding: 4px 10px;
+            padding: 4px 12px;
             border-radius: var(--radius-pill);
             text-align: center;
         }
@@ -641,15 +812,15 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            gap: 10px;
             font-size: 0.68rem;
-            color: var(--text-secondary);
+            opacity: 0.78;
             margin-bottom: 3px;
         }
 
         .chat-form {
-            padding: 10px;
-            border-top: 1px solid var(--border-subtle);
+            padding: 10px 12px;
+            border-top: 1px solid var(--glass-border);
             display: flex;
             gap: 8px;
         }
@@ -657,37 +828,37 @@
         .chat-input {
             flex: 1;
             min-width: 0;
-            background: var(--bg-input);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 8px 11px;
+            background: var(--glass-bg-input);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-pill);
+            padding: 9px 14px;
             font-size: 0.8rem;
         }
 
-        .chat-input:focus { border-color: var(--accent-purple); }
+        .chat-input:focus { border-color: var(--mi-blue); }
 
         .playlist-add {
-            padding: 10px;
-            border-bottom: 1px solid var(--border-subtle);
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--glass-border);
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 7px;
         }
 
         .playlist-items {
             flex: 1;
             overflow-y: auto;
-            padding: 10px;
+            padding: 10px 12px;
             display: flex;
             flex-direction: column;
             gap: 8px;
         }
 
         .playlist-item {
-            background: var(--bg-elevated);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 9px 10px;
+            background: var(--glass-bg-elevated);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 10px 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -698,13 +869,13 @@
         .playlist-title { font-size: 0.8rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .playlist-url { font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: ltr; text-align: right; }
 
-        /* ==================== مودال اتصال ==================== */
+        /* ==================== مودال اتصال (HyperOS Sheet) ==================== */
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(5, 8, 16, 0.8);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
+            background: rgba(4, 5, 10, 0.74);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -714,17 +885,25 @@
 
         .modal-card {
             width: 100%;
-            max-width: 680px;
+            max-width: 700px;
             max-height: 92vh;
             overflow-y: auto;
-            background: var(--bg-card);
-            border: 1px solid var(--border-strong);
-            border-radius: var(--radius-lg);
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-            padding: 18px;
+            background: rgba(24, 26, 34, 0.88);
+            backdrop-filter: blur(28px) saturate(190%);
+            -webkit-backdrop-filter: blur(28px) saturate(190%);
+            border: 1px solid var(--glass-border-strong);
+            border-radius: 28px;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), var(--glass-highlight);
+            padding: 20px;
             display: flex;
             flex-direction: column;
             gap: 14px;
+            animation: sheetPop 0.28s var(--spring);
+        }
+
+        @keyframes sheetPop {
+            from { transform: scale(0.94) translateY(14px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
         }
 
         .modal-header {
@@ -734,31 +913,7 @@
             gap: 10px;
         }
 
-        .modal-header h2 { font-size: 1rem; font-weight: 800; }
-
-        .modal-tabs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-            background: var(--bg-input);
-            padding: 4px;
-            border-radius: var(--radius-md);
-            border: 1px solid var(--border-subtle);
-        }
-
-        .modal-tab {
-            padding: 9px 8px;
-            border-radius: 9px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: var(--text-secondary);
-            text-align: center;
-        }
-
-        .modal-tab.active {
-            background: linear-gradient(135deg, var(--accent-purple), var(--accent-indigo));
-            color: #fff;
-        }
+        .modal-header h2 { font-size: 1.04rem; font-weight: 800; }
 
         .manual-grid {
             display: grid;
@@ -767,44 +922,42 @@
         }
 
         @media (min-width: 640px) {
-            .manual-grid {
-                grid-template-columns: 1fr 1fr;
-            }
+            .manual-grid { grid-template-columns: 1fr 1fr; }
         }
 
         .step-card {
-            background: var(--bg-elevated);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 12px;
+            background: var(--glass-bg-elevated);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            padding: 14px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 9px;
         }
 
-        .step-card h3 { font-size: 0.84rem; font-weight: 800; color: var(--text-primary); }
+        .step-card h3 { font-size: 0.84rem; font-weight: 800; }
         .step-card p { font-size: 0.74rem; color: var(--text-secondary); }
 
         .room-code-box {
-            font-size: 1.55rem;
+            font-size: 1.6rem;
             font-weight: 800;
             letter-spacing: 0.24em;
             text-align: center;
-            padding: 10px;
-            border-radius: var(--radius-md);
-            background: var(--bg-input);
-            border: 1px dashed rgba(124, 58, 237, 0.55);
-            color: #c4b5fd;
+            padding: 11px;
+            border-radius: 18px;
+            background: var(--glass-bg-input);
+            border: 1px dashed rgba(13, 132, 255, 0.55);
+            color: #7cc4ff;
             direction: ltr;
         }
 
         .code-textarea {
             width: 100%;
             min-height: 76px;
-            background: var(--bg-input);
-            border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            padding: 8px;
+            background: var(--glass-bg-input);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 9px 10px;
             font-size: 0.73rem;
             color: var(--text-primary);
             resize: vertical;
@@ -812,15 +965,15 @@
             word-break: break-all;
         }
 
-        .code-textarea:focus { border-color: var(--accent-cyan); }
+        .code-textarea:focus { border-color: var(--mi-blue); }
 
         .notice-box {
-            background: rgba(245, 158, 11, 0.14);
-            border: 1px solid rgba(245, 158, 11, 0.38);
-            border-radius: var(--radius-md);
-            padding: 10px 12px;
+            background: rgba(255, 159, 10, 0.14);
+            border: 1px solid rgba(255, 159, 10, 0.4);
+            border-radius: 18px;
+            padding: 11px 14px;
             font-size: 0.76rem;
-            color: #fde68a;
+            color: #ffd166;
             display: flex;
             flex-direction: column;
             gap: 8px;
@@ -828,117 +981,178 @@
 
         .row-flex { display: flex; gap: 8px; flex-wrap: wrap; }
 
-        /* ==================== توست پیام‌ها ==================== */
+        /* ==================== اعلان شناور HyperIsland Toast ==================== */
         .toast-container {
             position: fixed;
-            bottom: 16px;
-            left: 16px;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
             display: flex;
             flex-direction: column;
+            align-items: center;
             gap: 8px;
-            z-index: 200;
-            max-width: calc(100vw - 32px);
+            z-index: 250;
+            pointer-events: none;
+            max-width: calc(100vw - 24px);
         }
 
         .toast {
-            background: #18223a;
-            border: 1px solid var(--border-strong);
+            pointer-events: auto;
+            background: rgba(14, 16, 22, 0.92);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid var(--glass-border-strong);
             color: var(--text-primary);
-            padding: 10px 14px;
-            border-radius: var(--radius-md);
+            padding: 9px 18px;
+            border-radius: var(--radius-pill);
             font-size: 0.78rem;
             font-weight: 700;
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-            animation: slideIn 0.2s ease;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+            animation: islandDrop 0.32s var(--spring);
+            text-align: center;
         }
 
-        .toast.success { border-right: 4px solid var(--accent-emerald); }
-        .toast.error { border-right: 4px solid var(--accent-rose); }
-        .toast.info { border-right: 4px solid var(--accent-cyan); }
-        .toast.warning { border-right: 4px solid var(--accent-amber); }
+        .toast.success { border-color: rgba(48, 209, 88, 0.55); color: #86efac; }
+        .toast.error { border-color: rgba(255, 69, 58, 0.55); color: #fca5a5; }
+        .toast.info { border-color: rgba(13, 132, 255, 0.55); color: #93c5fd; }
+        .toast.warning { border-color: rgba(255, 159, 10, 0.55); color: #fde047; }
 
-        @keyframes slideIn {
-            from { transform: translateY(12px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
+        @keyframes islandDrop {
+            from { transform: translateY(-18px) scale(0.92); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
         }
 
         @media (max-width: 640px) {
             .app-shell { padding: 10px; gap: 10px; }
-            .app-header { padding: 10px 12px; }
-            .pill-input-wrap input { width: 72px; }
-            .controls-card { padding: 10px; }
-            .volume-wrap { display: none; }
+            .top-bar { padding: 10px 12px; }
+            .volume-pill { display: none; }
         }
     </style>
 </head>
 <body>
     <div class="app-shell">
-        <!-- ==================== هدر ==================== -->
-        <header class="card app-header">
-            <div class="brand">
-                <div class="brand-logo" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff"><path d="M8 5v14l11-7z"/></svg>
+        <!-- ==================== نوار بالایی و کپسول HyperIsland ==================== -->
+        <header class="hyper-glass top-bar">
+            <div class="brand-wrap">
+                <div class="hyper-logo" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff"><path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.68-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14z"/></svg>
                 </div>
-                <div class="brand-text">
+                <div class="brand-title">
                     <h1>انی‌سینک (AniSync)</h1>
-                    <p>تماشای همزمان انیمه • بدون فیلترشکن و سرور</p>
+                    <span>HyperOS • تماشای همزمان انیمه</span>
                 </div>
             </div>
 
-            <div class="header-controls">
-                <div class="pill-input-wrap">
+            <!-- کپسول پویا HyperIsland -->
+            <button id="openConnectBtn" type="button" class="hyper-island" title="مدیریت اتصال و اتاق">
+                <span id="connDot" class="island-dot"></span>
+                <span id="connBtnText" class="island-status">اتصال به دوست / اتاق</span>
+                <span id="islandRoomBadge" class="island-room-badge hidden">-----</span>
+            </button>
+
+            <div class="top-right-actions">
+                <div class="user-pill">
                     <label for="usernameInput">نام:</label>
                     <input id="usernameInput" type="text" maxlength="18" placeholder="کاربر">
                 </div>
-
-                <button id="openConnectBtn" type="button" class="btn btn-primary btn-pill">
-                    <span id="connDot" class="status-dot"></span>
-                    <span id="connBtnText">اتصال / اتاق</span>
-                </button>
-
-                <button id="meetToggleBtn" type="button" class="btn btn-emerald btn-pill" title="جلوگیری از توقف ویدیو هنگام تماس گوگل میت یا بلوتوث">
-                    <span id="meetDot" class="status-dot on"></span>
-                    <span id="meetText">حالت میت - ضد قطع: فعال</span>
-                </button>
-
-                <button id="voiceCallBtn" type="button" class="btn btn-cyan btn-pill" title="تماس صوتی مستقیم داخل سایت">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
-                    </svg>
-                    <span id="voiceCallText">تماس صوتی</span>
-                </button>
-
-                <button id="peerBufferBtn" type="button" class="btn btn-secondary btn-pill" title="اگر روشن باشد، هنگام بافر شدن اینترنت دوستتان ویدیوی شما هم صبر می‌کند">
-                    <span id="peerBufferDot" class="status-dot"></span>
-                    <span id="peerBufferText">توقف هنگام بافر دوست: خاموش</span>
-                </button>
-
-                <button id="clearStorageBtn" type="button" class="btn btn-rose btn-pill" title="پاک کردن حافظه مرورگر و شروع تازه">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="3 6 5 6 21 6"/>
-                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-                        <path d="M10 11v6M14 11v6"/>
-                    </svg>
-                    <span>پاک‌سازی حافظه</span>
-                </button>
             </div>
         </header>
 
+        <!-- ==================== مرکز کنترل HyperOS (Control Center Quick Tiles) ==================== -->
+        <section class="control-center" aria-label="مرکز کنترل سریع">
+            <button id="meetToggleBtn" type="button" class="cc-tile active-green">
+                <div class="cc-icon-circle">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                </div>
+                <div class="cc-meta">
+                    <span class="cc-title">حالت میت (ضد قطع)</span>
+                    <span id="meetSub" class="cc-sub">فعال</span>
+                </div>
+            </button>
+
+            <button id="voiceCallBtn" type="button" class="cc-tile">
+                <div class="cc-icon-circle">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+                    </svg>
+                </div>
+                <div class="cc-meta">
+                    <span class="cc-title">تماس صوتی</span>
+                    <span id="voiceSub" class="cc-sub">آماده</span>
+                </div>
+            </button>
+
+            <button id="pipBtn" type="button" class="cc-tile">
+                <div class="cc-icon-circle">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="3"/>
+                        <rect x="12" y="11" width="7" height="6" rx="1.5" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div class="cc-meta">
+                    <span class="cc-title">تصویر در تصویر</span>
+                    <span class="cc-sub">شناور روی میت</span>
+                </div>
+            </button>
+
+            <button id="peerBufferBtn" type="button" class="cc-tile">
+                <div class="cc-icon-circle">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"/>
+                        <polyline points="12 7 12 12 15 15"/>
+                    </svg>
+                </div>
+                <div class="cc-meta">
+                    <span class="cc-title">توقف در بافر دوست</span>
+                    <span id="peerBufferSub" class="cc-sub">خاموش</span>
+                </div>
+            </button>
+
+            <button id="nativeCtrlBtn" type="button" class="cc-tile">
+                <div class="cc-icon-circle">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+                        <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+                    </svg>
+                </div>
+                <div class="cc-meta">
+                    <span class="cc-title">کنترلر پیش‌فرض</span>
+                    <span id="nativeCtrlSub" class="cc-sub">خاموش</span>
+                </div>
+            </button>
+
+            <button id="clearStorageBtn" type="button" class="cc-tile">
+                <div class="cc-icon-circle">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                    </svg>
+                </div>
+                <div class="cc-meta">
+                    <span class="cc-title">پاک‌سازی حافظه</span>
+                    <span class="cc-sub">شروع تازه</span>
+                </div>
+            </button>
+        </section>
+
         <!-- ==================== نوار لینک ویدیو ==================== -->
-        <section class="card url-bar">
-            <input id="videoUrlInput" class="url-input" type="url" placeholder="لینک مستقیم انیمه (.mp4 یا .mkv) را اینجا وارد کنید...">
+        <section class="hyper-glass url-bar">
+            <input id="videoUrlInput" class="hyper-input" type="url" placeholder="لینک مستقیم انیمه (.mp4 یا .mkv) را اینجا وارد کنید...">
             <div class="url-actions">
-                <button id="loadUrlBtn" type="button" class="btn btn-primary">
+                <button id="loadUrlBtn" type="button" class="btn btn-mi-blue">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
                     <span>پخش</span>
                 </button>
-                <button id="localFileBtn" type="button" class="btn btn-secondary">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                <button id="localFileBtn" type="button" class="btn btn-glass">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
                     <span>فایل محلی</span>
                 </button>
                 <input id="localFileInput" type="file" accept="video/*,.mkv" class="hidden">
-                <button id="sample1Btn" type="button" class="btn btn-cyan btn-sm">تست ۱ (Sintel)</button>
-                <button id="sample2Btn" type="button" class="btn btn-cyan btn-sm">تست ۲ (Bunny)</button>
+                <button id="sample1Btn" type="button" class="btn btn-glass btn-sm">تست ۱ (Sintel)</button>
+                <button id="sample2Btn" type="button" class="btn btn-glass btn-sm">تست ۲ (Bunny)</button>
             </div>
         </section>
 
@@ -950,12 +1164,12 @@
                     <video id="videoPlayer" playsinline preload="metadata"></video>
 
                     <div id="playerEmpty" class="player-empty">
-                        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.6">
-                            <rect x="2" y="4" width="20" height="16" rx="3"/>
-                            <polygon points="10 9 15 12 10 15 10 9" fill="#7c3aed"/>
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#0D84FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="4" width="20" height="16" rx="4"/>
+                            <polygon points="10 9 15 12 10 15 10 9" fill="#0D84FF"/>
                         </svg>
                         <strong>آماده تماشای همزمان انیمه!</strong>
-                        <p>ابتدا روی «اتصال / اتاق» بزنید و به دوستتان وصل شوید، سپس لینک مستقیم انیمه یا فایل محلی را باز کنید.</p>
+                        <p>روی کپسول بالای صفحه بزنید و به دوستتان وصل شوید، سپس لینک مستقیم انیمه یا فایل محلی را باز کنید.</p>
                     </div>
 
                     <div id="reactionLayer" class="reaction-layer"></div>
@@ -977,32 +1191,32 @@
                     </div>
                 </div>
 
-                <!-- کنترلر اختصاصی زیر ویدیو -->
-                <div class="card controls-card">
+                <!-- کنترلر اختصاصی با اسلایدرهای کپسولی HyperOS -->
+                <div class="hyper-glass controls-card">
                     <div class="scrubber-row">
                         <span id="currentTimeText" class="time-label">00:00</span>
-                        <input id="seekSlider" class="range-slider" type="range" min="0" max="100" step="0.1" value="0">
+                        <input id="seekSlider" class="hyper-slider" type="range" min="0" max="100" step="0.1" value="0">
                         <span id="durationText" class="time-label">00:00</span>
                     </div>
 
                     <div class="controls-bottom">
                         <div class="controls-group">
-                            <button id="playPauseBtn" type="button" class="btn btn-primary btn-sm">
+                            <button id="playPauseBtn" type="button" class="btn btn-mi-blue btn-sm">
                                 <svg id="playIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                                <svg id="pauseIcon" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                                <svg id="pauseIcon" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
                                 <span id="playPauseLabel">پخش</span>
                             </button>
 
-                            <button id="back10Btn" type="button" class="btn btn-secondary btn-sm">-10s</button>
-                            <button id="fwd10Btn" type="button" class="btn btn-secondary btn-sm">+10s</button>
+                            <button id="back10Btn" type="button" class="btn btn-glass btn-sm">-10s</button>
+                            <button id="fwd10Btn" type="button" class="btn btn-glass btn-sm">+10s</button>
                             <button id="skipIntroBtn" type="button" class="btn btn-amber btn-sm" title="رد کردن تیتراژ انیمه (+۸۵ ثانیه)">+۸۵s تیتراژ</button>
 
-                            <div class="volume-wrap">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2">
+                            <div class="volume-pill">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
                                     <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
                                 </svg>
-                                <input id="volumeSlider" class="range-slider volume-slider" type="range" min="0" max="1" step="0.05" value="1">
+                                <input id="volumeSlider" class="hyper-slider volume-slider" type="range" min="0" max="1" step="0.05" value="1">
                             </div>
 
                             <select id="speedSelect" class="speed-select" title="سرعت پخش">
@@ -1014,18 +1228,16 @@
                                 <option value="2">2x</option>
                             </select>
 
-                            <button id="subBtn" type="button" class="btn btn-secondary btn-sm" title="افزودن زیرنویس فارسی (.srt یا .vtt)">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4"/></svg>
+                            <button id="subBtn" type="button" class="btn btn-glass btn-sm" title="افزودن زیرنویس فارسی (.srt یا .vtt)">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4"/></svg>
                                 <span>زیرنویس</span>
                             </button>
                             <input id="subFileInput" type="file" accept=".srt,.vtt" class="hidden">
 
-                            <button id="pipBtn" type="button" class="btn btn-cyan btn-sm">تصویر در تصویر</button>
-                            <button id="syncNowBtn" type="button" class="btn btn-secondary btn-sm">سینک</button>
-                            <button id="nativeCtrlBtn" type="button" class="btn btn-secondary btn-sm">کنترلر پیش‌فرض</button>
+                            <button id="syncNowBtn" type="button" class="btn btn-glass btn-sm">سینک</button>
 
-                            <button id="fullscreenBtn" type="button" class="btn btn-secondary btn-sm" title="تمام‌صفحه">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <button id="fullscreenBtn" type="button" class="btn btn-glass btn-sm" title="تمام‌صفحه">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
                                     <line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
                                 </svg>
@@ -1045,17 +1257,19 @@
             </div>
 
             <!-- ستون کناری: چت زنده و لیست پخش -->
-            <aside class="card side-panel">
-                <div class="tabs-header">
-                    <button id="tabChatBtn" type="button" class="tab-btn active">چت زنده</button>
-                    <button id="tabPlaylistBtn" type="button" class="tab-btn">لیست پخش (<span id="playlistCount">0</span>)</button>
+            <aside class="hyper-glass side-panel">
+                <div class="segmented-wrap">
+                    <div class="segmented-control">
+                        <button id="tabChatBtn" type="button" class="seg-btn active">چت زنده</button>
+                        <button id="tabPlaylistBtn" type="button" class="seg-btn">لیست پخش (<span id="playlistCount">0</span>)</button>
+                    </div>
                 </div>
 
                 <div id="chatTab" class="tab-content">
                     <div id="chatMessages" class="chat-messages"></div>
                     <form id="chatForm" class="chat-form">
                         <input id="chatInput" class="chat-input" type="text" placeholder="پیامی بنویسید..." autocomplete="off">
-                        <button type="submit" class="btn btn-primary btn-sm">ارسال</button>
+                        <button type="submit" class="btn btn-mi-blue btn-sm">ارسال</button>
                     </form>
                 </div>
 
@@ -1064,7 +1278,7 @@
                         <input id="plTitleInput" class="chat-input" type="text" placeholder="عنوان قسمت (مثلاً قسمت ۲)">
                         <div class="row-flex">
                             <input id="plUrlInput" class="chat-input" type="url" placeholder="لینک مستقیم ویدیو..." style="flex:1; direction:ltr; text-align:left;">
-                            <button id="plAddBtn" type="button" class="btn btn-primary btn-sm">افزودن</button>
+                            <button id="plAddBtn" type="button" class="btn btn-mi-blue btn-sm">افزودن</button>
                         </div>
                     </div>
                     <div id="playlistItems" class="playlist-items"></div>
@@ -1075,51 +1289,21 @@
 
     <audio id="remoteAudio" autoplay playsinline class="hidden"></audio>
 
-    <!-- ==================== مودال اتصال ==================== -->
+    <!-- ==================== مودال اتصال (HyperOS Dialog Sheet) ==================== -->
     <div id="connectModal" class="modal-backdrop hidden">
         <div class="modal-card">
             <div class="modal-header">
                 <h2>اتصال به دوست و ورود به اتاق</h2>
-                <button id="closeModalBtn" type="button" class="btn btn-secondary btn-sm">بستن ✕</button>
+                <button id="closeModalBtn" type="button" class="btn btn-glass btn-sm">بستن ✕</button>
             </div>
 
-            <div class="modal-tabs">
-                <button id="mTabManualBtn" type="button" class="modal-tab active">اتصال دستی (بدون فیلترشکن و سرور)</button>
-                <button id="mTabQuickBtn" type="button" class="modal-tab">اتصال سریع (کد ۵ کاراکتری / لینک)</button>
+            <div class="segmented-control">
+                <button id="mTabQuickBtn" type="button" class="seg-btn active">اتصال سریع (کد ۵ کاراکتری / لینک)</button>
+                <button id="mTabManualBtn" type="button" class="seg-btn">اتصال دستی (بدون فیلترشکن و سرور)</button>
             </div>
 
-            <!-- تب ۱: اتصال دستی ضدخطا (WebRTC بومی) -->
-            <div id="manualPanel" style="display:flex; flex-direction:column; gap:10px;">
-                <div class="manual-grid">
-                    <!-- کارت میزبان -->
-                    <div class="step-card">
-                        <h3>کارت الف: میزبان (ساخت کد)</h3>
-                        <p>۱. روی دکمه زیر بزنید و کد دعوت را برای دوستتان بفرستید:</p>
-                        <button id="manualCreateOfferBtn" type="button" class="btn btn-primary btn-sm">۱. ساخت کد دعوت</button>
-                        <textarea id="manualOfferOut" class="code-textarea" readonly placeholder="کد دعوت (با شروع AS1:) اینجا ساخته می‌شود..."></textarea>
-                        <button id="copyManualOfferBtn" type="button" class="btn btn-cyan btn-sm">کپی کد دعوت</button>
-
-                        <hr style="border:none; border-top:1px solid var(--border-subtle); margin:4px 0;">
-
-                        <p>۲. کد پاسخ دوستتان را اینجا پیست کنید:</p>
-                        <textarea id="manualAnswerIn" class="code-textarea" placeholder="کد پاسخ دوست را اینجا پیست کنید..."></textarea>
-                        <button id="manualFinalizeBtn" type="button" class="btn btn-emerald btn-sm">اتصال نهایی</button>
-                    </div>
-
-                    <!-- کارت مهمان -->
-                    <div class="step-card">
-                        <h3>کارت ب: مهمان (ورود با کد)</h3>
-                        <p>۱. کد دعوت میزبان را اینجا پیست کنید و کد پاسخ بسازید:</p>
-                        <textarea id="manualOfferIn" class="code-textarea" placeholder="کد دعوت میزبان را اینجا پیست کنید..."></textarea>
-                        <button id="manualAcceptOfferBtn" type="button" class="btn btn-emerald btn-sm">ساخت کد پاسخ</button>
-                        <textarea id="manualAnswerOut" class="code-textarea" readonly placeholder="کد پاسخ اینجا ساخته می‌شود؛ آن را برای میزبان بفرستید..."></textarea>
-                        <button id="copyManualAnswerBtn" type="button" class="btn btn-cyan btn-sm">کپی کد پاسخ (برای ارسال به میزبان)</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- تب ۲: اتصال سریع با کد ۵ کاراکتری (PeerJS پویا با ۳ CDN) -->
-            <div id="quickPanel" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+            <!-- تب ۱: اتصال سریع با کد ۵ کاراکتری -->
+            <div id="quickPanel" style="display:flex; flex-direction:column; gap:10px;">
                 <div id="peerFallbackNotice" class="notice-box hidden">
                     <span id="peerFallbackMsg">سرویس اتصال سریع بدون فیلترشکن در دسترس نیست یا پاسخ نداد.</span>
                     <button id="switchToManualBtn" type="button" class="btn btn-amber btn-sm">رفتن به اتصال دستی (بدون فیلترشکن)</button>
@@ -1128,12 +1312,12 @@
                 <div class="step-card">
                     <h3>۱. ساخت اتاق جدید (میزبان)</h3>
                     <p>یک کد ۵ کاراکتری و لینک دعوت بسازید و برای دوستتان بفرستید.</p>
-                    <button id="createRoomBtn" type="button" class="btn btn-primary">ساخت اتاق جدید</button>
+                    <button id="createRoomBtn" type="button" class="btn btn-mi-blue">ساخت اتاق جدید</button>
                     <div id="hostRoomBox" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
                         <div id="roomCodeDisplay" class="room-code-box">-----</div>
                         <div class="row-flex">
-                            <button id="copyInviteBtn" type="button" class="btn btn-cyan btn-sm" style="flex:1;">کپی لینک دعوت</button>
-                            <button id="copyCodeBtn" type="button" class="btn btn-secondary btn-sm">کپی کد</button>
+                            <button id="copyInviteBtn" type="button" class="btn btn-glass btn-sm" style="flex:1;">کپی لینک دعوت</button>
+                            <button id="copyCodeBtn" type="button" class="btn btn-glass btn-sm">کپی کد</button>
                         </div>
                     </div>
                 </div>
@@ -1142,12 +1326,40 @@
                     <h3>۲. ورود به اتاق دوست (مهمان)</h3>
                     <div class="row-flex">
                         <input id="joinCodeInput" class="chat-input" type="text" maxlength="5" placeholder="کد ۵ کاراکتری (مثلاً K7M9P)" style="flex:1; text-transform:uppercase; direction:ltr; text-align:center; font-weight:800;">
-                        <button id="joinRoomBtn" type="button" class="btn btn-emerald">ورود به اتاق</button>
+                        <button id="joinRoomBtn" type="button" class="btn btn-mi-green">ورود به اتاق</button>
                     </div>
                 </div>
             </div>
 
-            <button id="disconnectBtn" type="button" class="btn btn-rose hidden">قطع اتصال فعلی</button>
+            <!-- تب ۲: اتصال دستی بدون سرور و فیلترشکن (WebRTC بومی با AS1:) -->
+            <div id="manualPanel" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+                <div class="manual-grid">
+                    <div class="step-card">
+                        <h3>کارت الف: میزبان (ساخت کد)</h3>
+                        <p>۱. روی دکمه زیر بزنید و کد دعوت را برای دوستتان بفرستید:</p>
+                        <button id="manualCreateOfferBtn" type="button" class="btn btn-mi-blue btn-sm">۱. ساخت کد دعوت</button>
+                        <textarea id="manualOfferOut" class="code-textarea" readonly placeholder="کد دعوت (با شروع AS1:) اینجا ساخته می‌شود..."></textarea>
+                        <button id="copyManualOfferBtn" type="button" class="btn btn-glass btn-sm">کپی کد دعوت</button>
+
+                        <hr style="border:none; border-top:1px solid var(--glass-border); margin:4px 0;">
+
+                        <p>۲. کد پاسخ دوستتان را اینجا پیست کنید:</p>
+                        <textarea id="manualAnswerIn" class="code-textarea" placeholder="کد پاسخ دوست را اینجا پیست کنید..."></textarea>
+                        <button id="manualFinalizeBtn" type="button" class="btn btn-mi-green btn-sm">اتصال نهایی</button>
+                    </div>
+
+                    <div class="step-card">
+                        <h3>کارت ب: مهمان (ورود با کد)</h3>
+                        <p>۱. کد دعوت میزبان را اینجا پیست کنید و کد پاسخ بسازید:</p>
+                        <textarea id="manualOfferIn" class="code-textarea" placeholder="کد دعوت میزبان را اینجا پیست کنید..."></textarea>
+                        <button id="manualAcceptOfferBtn" type="button" class="btn btn-mi-green btn-sm">ساخت کد پاسخ</button>
+                        <textarea id="manualAnswerOut" class="code-textarea" readonly placeholder="کد پاسخ اینجا ساخته می‌شود؛ آن را برای میزبان بفرستید..."></textarea>
+                        <button id="copyManualAnswerBtn" type="button" class="btn btn-glass btn-sm">کپی کد پاسخ (برای ارسال به میزبان)</button>
+                    </div>
+                </div>
+            </div>
+
+            <button id="disconnectBtn" type="button" class="btn btn-red hidden">قطع اتصال فعلی</button>
         </div>
     </div>
 
@@ -1158,15 +1370,15 @@
             'use strict';
 
             // ==================== ثابت‌ها و تنظیمات ====================
-            const STORAGE_KEY = 'anisync_state_v5';
-            const SUB_STORAGE_KEY = 'anisync_sub_v5';
-            const PEER_PREFIX = 'anisync-v5-';
+            const STORAGE_KEY = 'anisync_hyperos_v1';
+            const SUB_STORAGE_KEY = 'anisync_hyperos_sub_v1';
+            const PEER_PREFIX = 'anisync-hyper-';
             const SAMPLE_1_URL = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4';
             const SAMPLE_2_URL = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
             const PEERJS_CDNS = [
-                'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js',
+                'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
                 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
-                'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'
+                'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'
             ];
             const RTC_CONFIG = {
                 iceServers: [
@@ -1182,7 +1394,7 @@
                 roomCode: '',
                 isHost: false,
                 connected: false,
-                mode: null, // 'manual' | 'peerjs'
+                mode: null,
                 videoUrl: '',
                 savedTime: 0,
                 restoredOnce: false,
@@ -1221,14 +1433,17 @@
                 openConnectBtn: $('openConnectBtn'),
                 connDot: $('connDot'),
                 connBtnText: $('connBtnText'),
+                islandRoomBadge: $('islandRoomBadge'),
+
                 meetToggleBtn: $('meetToggleBtn'),
-                meetDot: $('meetDot'),
-                meetText: $('meetText'),
+                meetSub: $('meetSub'),
                 voiceCallBtn: $('voiceCallBtn'),
-                voiceCallText: $('voiceCallText'),
+                voiceSub: $('voiceSub'),
+                pipBtn: $('pipBtn'),
                 peerBufferBtn: $('peerBufferBtn'),
-                peerBufferDot: $('peerBufferDot'),
-                peerBufferText: $('peerBufferText'),
+                peerBufferSub: $('peerBufferSub'),
+                nativeCtrlBtn: $('nativeCtrlBtn'),
+                nativeCtrlSub: $('nativeCtrlSub'),
                 clearStorageBtn: $('clearStorageBtn'),
 
                 videoUrlInput: $('videoUrlInput'),
@@ -1261,9 +1476,7 @@
                 speedSelect: $('speedSelect'),
                 subBtn: $('subBtn'),
                 subFileInput: $('subFileInput'),
-                pipBtn: $('pipBtn'),
                 syncNowBtn: $('syncNowBtn'),
-                nativeCtrlBtn: $('nativeCtrlBtn'),
                 fullscreenBtn: $('fullscreenBtn'),
 
                 tabChatBtn: $('tabChatBtn'),
@@ -1282,10 +1495,10 @@
                 remoteAudio: $('remoteAudio'),
                 connectModal: $('connectModal'),
                 closeModalBtn: $('closeModalBtn'),
-                mTabManualBtn: $('mTabManualBtn'),
                 mTabQuickBtn: $('mTabQuickBtn'),
-                manualPanel: $('manualPanel'),
+                mTabManualBtn: $('mTabManualBtn'),
                 quickPanel: $('quickPanel'),
+                manualPanel: $('manualPanel'),
                 peerFallbackNotice: $('peerFallbackNotice'),
                 peerFallbackMsg: $('peerFallbackMsg'),
                 switchToManualBtn: $('switchToManualBtn'),
@@ -1319,6 +1532,8 @@
                 el.toastContainer.appendChild(div);
                 setTimeout(() => {
                     div.style.opacity = '0';
+                    div.style.transform = 'translateY(-10px) scale(0.95)';
+                    div.style.transition = 'all 0.22s ease';
                     setTimeout(() => div.remove(), 220);
                 }, 3600);
             }
@@ -1386,11 +1601,9 @@
                     return { error: 'کادر کد خالی است! لطفاً کد را پیست کنید.' };
                 }
 
-                // حذف تمام فاصله‌ها، خطوط جدید و کاراکترهای نامرئی یونیکد
                 const stripped = rawInput.replace(/[\s\u200B-\u200F\u202A-\u202E\uFEFF]+/g, '');
                 let parsed = null;
 
-                // ۱. استخراج هوشمند AS1:... حتی اگر کاربر متن اضافی از تلگرام/واتساپ کپی کرده باشد
                 const as1Match = stripped.match(/AS1:([A-Za-z0-9+/=]+)/);
                 if (as1Match && as1Match[1]) {
                     try {
@@ -1400,12 +1613,10 @@
                         return { error: 'کد ناقص کپی شده است؛ مطمئن شوید کل متن کد را کپی کرده‌اید' };
                     }
                 } else {
-                    // ۲. تلاش برای JSON خام
                     const jsonMatch = rawInput.match(/\{[\s\S]*\}/);
                     if (jsonMatch) {
                         try { parsed = JSON.parse(jsonMatch[0]); } catch (e) {}
                     }
-                    // ۳. تلاش برای Base64 خام
                     if (!parsed) {
                         try {
                             const jsonStr = decodeURIComponent(escape(atob(stripped)));
@@ -1444,6 +1655,7 @@
                     state.savedTime = curTime;
                     localStorage.setItem(STORAGE_KEY, JSON.stringify({
                         username: state.username,
+                        roomCode: state.roomCode,
                         videoUrl: state.videoUrl && !state.videoUrl.startsWith('blob:') ? state.videoUrl : '',
                         savedTime: curTime,
                         meetMode: state.meetMode,
@@ -1496,7 +1708,6 @@
                 updateMeetUI();
                 updatePeerBufferUI();
 
-                // اگر لینک دعوت ?room=CODE در آدرس بود، مودال را با کد پرشده باز کن (بدون اتصال خودکار به اتاق‌های قدیمی)
                 const params = new URLSearchParams(window.location.search);
                 const inviteCode = (params.get('room') || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 5);
                 if (inviteCode.length === 5) {
@@ -1534,31 +1745,35 @@
                 showToast('حافظه مرورگر پاک شد.', 'success');
             }
 
-            // ==================== رابط کاربری وضعیت‌ها ====================
+            // ==================== رابط کاربری وضعیت‌ها (HyperOS Tiles & Island) ====================
             function updateConnUI() {
                 if (state.connected) {
-                    el.connDot.className = 'status-dot on';
-                    el.connBtnText.textContent = state.roomCode ? `متصل به دوست (${state.roomCode})` : 'متصل به دوست';
-                    el.openConnectBtn.className = 'btn btn-emerald btn-pill';
+                    el.connDot.className = 'island-dot connected';
+                    el.connBtnText.textContent = 'متصل به دوست';
+                    if (state.roomCode) {
+                        el.islandRoomBadge.textContent = state.roomCode;
+                        el.islandRoomBadge.classList.remove('hidden');
+                    } else {
+                        el.islandRoomBadge.textContent = 'P2P';
+                        el.islandRoomBadge.classList.remove('hidden');
+                    }
                     el.disconnectBtn.classList.remove('hidden');
                 } else {
-                    el.connDot.className = 'status-dot';
-                    el.connBtnText.textContent = 'اتصال / اتاق';
-                    el.openConnectBtn.className = 'btn btn-primary btn-pill';
+                    el.connDot.className = 'island-dot';
+                    el.connBtnText.textContent = 'اتصال به دوست / اتاق';
+                    el.islandRoomBadge.classList.add('hidden');
                     el.disconnectBtn.classList.add('hidden');
                 }
             }
 
             function updateMeetUI() {
-                el.meetDot.className = `status-dot ${state.meetMode ? 'on' : ''}`;
-                el.meetText.textContent = state.meetMode ? 'حالت میت - ضد قطع: فعال' : 'حالت میت - ضد قطع: خاموش';
-                el.meetToggleBtn.className = `btn btn-pill ${state.meetMode ? 'btn-emerald' : 'btn-secondary'}`;
+                el.meetToggleBtn.className = `cc-tile ${state.meetMode ? 'active-green' : ''}`;
+                el.meetSub.textContent = state.meetMode ? 'فعال' : 'خاموش';
             }
 
             function updatePeerBufferUI() {
-                el.peerBufferDot.className = `status-dot ${state.pauseOnPeerBuffer ? 'on' : ''}`;
-                el.peerBufferText.textContent = state.pauseOnPeerBuffer ? 'توقف هنگام بافر دوست: فعال' : 'توقف هنگام بافر دوست: خاموش';
-                el.peerBufferBtn.className = `btn btn-pill ${state.pauseOnPeerBuffer ? 'btn-amber' : 'btn-secondary'}`;
+                el.peerBufferBtn.className = `cc-tile ${state.pauseOnPeerBuffer ? 'active-blue' : ''}`;
+                el.peerBufferSub.textContent = state.pauseOnPeerBuffer ? 'فعال' : 'خاموش';
             }
 
             function updatePlayPauseUI() {
@@ -1626,7 +1841,7 @@
 
             function checkCodecHealth() {
                 if (state.codecWarnDismissed) return;
-                if (!el.video.paused && el.video.currentTime > 1.5 && el.video.videoWidth === 0) {
+                if (!el.video.paused && el.video.currentTime > 1 && el.video.videoWidth === 0) {
                     el.codecBanner.classList.remove('hidden');
                 } else if (el.video.videoWidth > 0) {
                     el.codecBanner.classList.add('hidden');
@@ -1703,7 +1918,6 @@
                     return;
                 }
 
-                // هرگز هنگام بافر شدن (readyState < 3) زمان یا سرعت را دستکاری نکن
                 if (state.isBuffering || el.video.readyState < 3 || el.video.paused) return;
 
                 const cur = Number.isFinite(el.video.currentTime) ? el.video.currentTime : 0;
@@ -2003,7 +2217,7 @@
                 }
             }
 
-            // ==================== اتصال سریع (PeerJS پویا با ۳ CDN و تایم‌اوت ۵ ثانیه) ====================
+            // ==================== اتصال سریع (PeerJS با ۳ CDN و تایم‌اوت ۵ ثانیه) ====================
             function loadScriptWithTimeout(url, timeoutMs = 5000) {
                 return new Promise((resolve, reject) => {
                     const script = document.createElement('script');
@@ -2188,8 +2402,8 @@
             function bindMediaCall(call) {
                 state.mediaCall = call;
                 state.voiceActive = true;
-                el.voiceCallBtn.className = 'btn btn-rose btn-pill';
-                el.voiceCallText.textContent = 'قطع تماس صوتی';
+                el.voiceCallBtn.className = 'cc-tile active-red';
+                el.voiceSub.textContent = 'در حال مکالمه';
                 call.on('stream', (remoteStream) => {
                     el.remoteAudio.srcObject = remoteStream;
                     el.remoteAudio.play().catch(() => {});
@@ -2225,8 +2439,8 @@
                 }
                 el.remoteAudio.srcObject = null;
                 state.voiceActive = false;
-                el.voiceCallBtn.className = 'btn btn-cyan btn-pill';
-                el.voiceCallText.textContent = 'تماس صوتی';
+                el.voiceCallBtn.className = 'cc-tile';
+                el.voiceSub.textContent = 'آماده';
                 if (notify) showToast('تماس صوتی قطع شد.', 'info');
             }
 
@@ -2278,8 +2492,8 @@
                             <div class="playlist-url">${escapeHtml(item.url)}</div>
                         </div>
                         <div style="display:flex;gap:5px;">
-                            <button type="button" class="btn btn-primary btn-sm" data-play-idx="${idx}">پخش</button>
-                            <button type="button" class="btn btn-rose btn-sm" data-del-idx="${idx}">✕</button>
+                            <button type="button" class="btn btn-mi-blue btn-sm" data-play-idx="${idx}">پخش</button>
+                            <button type="button" class="btn btn-red btn-sm" data-del-idx="${idx}">✕</button>
                         </div>
                     `;
                     el.playlistItems.appendChild(row);
@@ -2478,7 +2692,8 @@
             el.nativeCtrlBtn.addEventListener('click', () => {
                 state.nativeControls = !state.nativeControls;
                 el.video.controls = state.nativeControls;
-                el.nativeCtrlBtn.className = `btn btn-sm ${state.nativeControls ? 'btn-cyan' : 'btn-secondary'}`;
+                el.nativeCtrlBtn.className = `cc-tile ${state.nativeControls ? 'active-blue' : ''}`;
+                el.nativeCtrlSub.textContent = state.nativeControls ? 'فعال' : 'خاموش';
             });
 
             el.fullscreenBtn.addEventListener('click', () => {
@@ -2593,8 +2808,8 @@
                 if (e.target === el.connectModal) el.connectModal.classList.add('hidden');
             });
 
-            el.mTabManualBtn.addEventListener('click', () => switchModalTab('manual'));
             el.mTabQuickBtn.addEventListener('click', () => switchModalTab('quick'));
+            el.mTabManualBtn.addEventListener('click', () => switchModalTab('manual'));
             el.switchToManualBtn.addEventListener('click', () => switchModalTab('manual'));
 
             el.manualCreateOfferBtn.addEventListener('click', manualCreateOffer);
