@@ -2,62 +2,64 @@
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>انی‌سینک (AniSync) — تماشای همزمان انیمه</title>
     <style>
-        /* ==================== متغیرهای پایه و طراحی HyperOS ==================== */
+        /* ==================== متغیرهای پایه (طراحی مات و ساده بدون شیشه‌ای) ==================== */
         :root {
-            --bg-base: #070914;
-            --glass-bg: rgba(15, 20, 35, 0.56);
-            --glass-bg-strong: rgba(12, 18, 34, 0.86);
-            --glass-border: rgba(255, 255, 255, 0.15);
-            --glass-border-hover: rgba(255, 255, 255, 0.28);
-            --text-primary: #f8fafc;
-            --text-secondary: #cbd5e1;
-            --hyper-blue: #0ea5e9;
-            --hyper-green: #30d158;
-            --hyper-purple: #9333ea;
-            --hyper-emerald: #10b981;
-            --hyper-pink: #ec4899;
-            --hyper-orange: #ff9f0a;
-            --hyper-red: #ff453a;
-            --radius-card: 26px;
-            --radius-squircle: 22px;
-            --radius-pill: 999px;
-            --shadow-glass: 0 20px 50px rgba(0, 0, 0, 0.45);
-            --transition-spring: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            --bg-base: #070a12;
+            --card-bg: #111827;
+            --card-surface: #182235;
+            --card-border: #263246;
+            --card-border-hover: #3b4c6b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #0ea5e9;
+            --accent-hover: #0284c7;
+            --ok: #22c55e;
+            --ok-bg: #112a1f;
+            --ok-border: #1e5c3d;
+            --warn: #f59e0b;
+            --warn-bg: #2e200b;
+            --warn-border: #784f12;
+            --danger: #ef4444;
+            --danger-bg: #2f1419;
+            --danger-border: #7f232c;
+            --purple: #9333ea;
+            --green: #10b981;
+            --pink: #ec4899;
+            --blue: #0ea5e9;
+            --radius: 12px;
+            --radius-sm: 8px;
         }
 
-        *, *::before, *::after {
+        * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
 
         html, body {
-            margin: 0;
-            padding: 0;
             width: 100%;
             min-height: 100vh;
             overflow-x: hidden;
-            background-color: var(--bg-base);
-            color: var(--text-primary);
+            background: var(--bg-base);
+            color: var(--text-main);
             font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Roboto, sans-serif;
             font-size: 14px;
-            line-height: 1.55;
-            -webkit-font-smoothing: antialiased;
+            line-height: 1.5;
         }
 
-        .hidden {
-            display: none !important;
-        }
+        .hidden { display: none !important; }
 
-        /* ==================== پس‌زمینه متحرک HyperOS About Phone ==================== */
+        /* ==================== پس‌زمینه چرخان (بنفش، سبز، صورتی، آبی) ==================== */
         .aurora-bg {
             position: fixed;
             inset: 0;
             z-index: 0;
-            pointer-events: none;
             overflow: hidden;
-            background: radial-gradient(circle at 50% 35%, #121833 0%, var(--bg-base) 75%);
+            pointer-events: none;
+            background: var(--bg-base);
         }
 
         .aurora-wheel {
@@ -70,413 +72,223 @@
             border-radius: 50%;
             background: conic-gradient(
                 from 0deg,
-                var(--hyper-purple) 0deg 95deg,
-                var(--hyper-emerald) 95deg 185deg,
-                var(--hyper-pink) 185deg 275deg,
-                var(--hyper-blue) 275deg 360deg
+                var(--purple) 0deg 95deg,
+                var(--green) 95deg 185deg,
+                var(--pink) 185deg 275deg,
+                var(--blue) 275deg 360deg
             );
-            filter: blur(82px);
-            opacity: 0.72;
+            filter: blur(75px);
+            opacity: 0.65;
             will-change: transform;
         }
 
-        .aurora-glow {
+        .aurora-veil {
             position: absolute;
             inset: 0;
-            background:
-                radial-gradient(circle at 22% 20%, rgba(147, 51, 234, 0.25), transparent 45%),
-                radial-gradient(circle at 80% 78%, rgba(16, 185, 129, 0.22), transparent 48%),
-                radial-gradient(circle at 50% 50%, rgba(7, 9, 20, 0.14), rgba(7, 9, 20, 0.52) 100%);
+            background: radial-gradient(circle at 50% 35%, rgba(7, 10, 18, 0.18), rgba(7, 10, 18, 0.55) 100%);
         }
 
-        .app-layer {
+        /* ==================== لایه اصلی برنامه ==================== */
+        .app {
             position: relative;
             z-index: 1;
-            min-height: 100vh;
-            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 14px;
             display: flex;
             flex-direction: column;
+            gap: 14px;
         }
 
-        button, input, select, textarea {
-            font-family: inherit;
-            color: inherit;
-            outline: none;
-        }
-
-        button {
-            border: none;
-            background: none;
-            cursor: pointer;
-            transition: var(--transition-spring);
-            user-select: none;
-        }
-
-        button:active {
-            transform: scale(0.95);
-        }
-
-        .glass-card {
-            background: var(--glass-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--glass-border);
-            border-radius: var(--radius-card);
-            box-shadow: var(--shadow-glass);
-        }
-
-        /* ==================== نوار شناور بالا و HyperIsland ==================== */
-        .top-bar {
-            position: sticky;
-            top: 0;
-            z-index: 40;
-            width: 100%;
-            padding: 12px 16px;
+        /* نوار بالای ساده و مات */
+        .header {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 12px 14px;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            max-width: 1440px;
-            margin: 0 auto;
+        }
+
+        .header-left, .header-right {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
         }
 
         .brand {
             display: flex;
             align-items: center;
-            gap: 10px;
-            flex-shrink: 0;
-        }
-
-        .brand-logo {
-            width: 40px;
-            height: 40px;
-            border-radius: 14px;
-            background: linear-gradient(135deg, var(--hyper-blue), var(--hyper-purple), var(--hyper-pink));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.42);
-        }
-
-        .brand-text h1 {
-            margin: 0;
+            gap: 8px;
             font-size: 16px;
             font-weight: 800;
+            color: var(--text-main);
         }
 
-        .brand-text span {
-            font-size: 11px;
-            color: var(--text-secondary);
-            display: block;
-        }
-
-        .hyper-island {
-            display: flex;
+        .brand-mark {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--purple), var(--blue));
+            display: inline-flex;
             align-items: center;
-            gap: 10px;
-            padding: 8px 15px;
-            background: rgba(9, 12, 26, 0.78);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: var(--radius-pill);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-            max-width: 100%;
-            min-width: 0;
+            justify-content: center;
+            font-size: 14px;
         }
 
-        .hyper-island:hover {
-            border-color: var(--glass-border-hover);
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--card-surface);
+            border: 1px solid var(--card-border);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 700;
         }
 
         .status-dot {
             width: 9px;
             height: 9px;
             border-radius: 50%;
+            background: var(--danger);
             flex-shrink: 0;
-            background: var(--hyper-red);
-            box-shadow: 0 0 10px var(--hyper-red);
         }
+        .status-dot.waiting { background: var(--accent); }
+        .status-dot.online { background: var(--ok); }
 
-        .status-dot.waiting {
-            background: var(--hyper-blue);
-            box-shadow: 0 0 12px var(--hyper-blue);
-        }
-
-        .status-dot.online {
-            background: var(--hyper-green);
-            box-shadow: 0 0 12px var(--hyper-green);
-        }
-
-        .island-text {
-            font-size: 12.5px;
-            font-weight: 700;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 180px;
-        }
-
-        .island-code {
+        .room-code-pill {
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
             font-size: 12px;
             font-weight: 800;
-            padding: 2px 8px;
-            border-radius: var(--radius-pill);
-            background: rgba(255, 255, 255, 0.14);
-            color: #fff;
+            background: #0b1220;
+            border: 1px solid var(--card-border);
+            border-radius: 999px;
+            padding: 4px 10px;
+            color: #e2e8f0;
             direction: ltr;
+            letter-spacing: 1px;
         }
 
-        .cc-toggle-btn {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 9px 15px;
-            border-radius: var(--radius-pill);
-            background: rgba(15, 23, 42, 0.68);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--glass-border);
-            font-size: 13px;
+        .header-name-input {
+            width: 120px;
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--card-border);
+            background: #0b1220;
+            color: var(--text-main);
+            font-size: 12.5px;
+        }
+        .header-name-input:focus {
+            border-color: var(--accent);
+            outline: none;
+        }
+
+        /* دکمه‌ها و ورودی‌ها */
+        button, input, select, textarea {
+            font-family: inherit;
+            color: inherit;
+        }
+
+        button {
+            border: 1px solid var(--card-border);
+            background: var(--card-surface);
+            color: var(--text-main);
+            border-radius: var(--radius-sm);
+            padding: 7px 12px;
+            font-size: 12.5px;
             font-weight: 700;
-            color: #fff;
-            flex-shrink: 0;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+            min-height: 34px;
+        }
+        button:hover {
+            background: #22304a;
+            border-color: var(--card-border-hover);
+        }
+        button:active {
+            transform: translateY(1px);
         }
 
-        .cc-toggle-btn:hover,
-        .cc-toggle-btn.active {
-            background: var(--hyper-blue);
-            border-color: transparent;
-            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.45);
+        .btn-accent {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+        .btn-accent:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
         }
 
-        /* ==================== مرکز کنترل کشویی HyperOS ==================== */
-        .cc-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 48;
-            background: rgba(4, 6, 14, 0.52);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.25s ease;
+        .btn-ok {
+            background: var(--ok-bg);
+            border-color: var(--ok-border);
+            color: #86efac;
+        }
+        .btn-ok:hover {
+            background: #163a2a;
         }
 
-        .cc-backdrop.open {
-            opacity: 1;
-            pointer-events: auto;
+        .btn-warn {
+            background: var(--warn-bg);
+            border-color: var(--warn-border);
+            color: #fde68a;
+        }
+        .btn-warn:hover {
+            background: #3d2a0d;
         }
 
-        .cc-drawer {
-            position: fixed;
-            top: 72px;
-            left: 50%;
-            transform: translateX(-50%) translateY(-18px) scale(0.96);
-            width: min(94vw, 430px);
-            z-index: 50;
-            padding: 18px;
-            background: var(--glass-bg-strong);
-            backdrop-filter: blur(28px);
-            -webkit-backdrop-filter: blur(28px);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 30px;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-            opacity: 0;
-            pointer-events: none;
-            transition: var(--transition-spring);
+        .btn-danger {
+            background: var(--danger-bg);
+            border-color: var(--danger-border);
+            color: #fca5a5;
+        }
+        .btn-danger:hover {
+            background: #421b22;
         }
 
-        .cc-drawer.open {
-            opacity: 1;
-            pointer-events: auto;
-            transform: translateX(-50%) translateY(0) scale(1);
-        }
-
-        .cc-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 12px;
-            padding: 0 4px;
-        }
-
-        .cc-title {
-            font-size: 14px;
-            font-weight: 800;
-        }
-
-        .cc-name-row {
-            margin-bottom: 14px;
-        }
-
-        .cc-name-input {
+        input[type="text"],
+        input[type="url"],
+        textarea,
+        select {
             width: 100%;
-            padding: 10px 14px;
-            border-radius: 14px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid var(--glass-border);
+            min-width: 0;
+            padding: 9px 11px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--card-border);
+            background: #0b1220;
+            color: var(--text-main);
             font-size: 13px;
+            outline: none;
+        }
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--accent);
         }
 
-        .cc-name-input:focus {
-            border-color: var(--hyper-blue);
+        select {
+            width: auto;
+            padding: 6px 10px;
+            min-height: 34px;
+            cursor: pointer;
         }
 
-        .cc-top-tiles {
+        /* چیدمان دو ستونه دسکتاپ / تک‌ستونه موبایل */
+        .main-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 14px;
-        }
-
-        .squircle-tile {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 16px;
-            min-height: 96px;
-            border-radius: var(--radius-squircle);
-            background: rgba(255, 255, 255, 0.09);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            text-align: right;
-        }
-
-        .squircle-tile.active-blue {
-            background: linear-gradient(135deg, #0D84FF, #0066D6);
-            border-color: rgba(255, 255, 255, 0.28);
-            box-shadow: 0 10px 24px rgba(13, 132, 255, 0.45);
-        }
-
-        .squircle-tile.active-green {
-            background: linear-gradient(135deg, #30D158, #199E3D);
-            border-color: rgba(255, 255, 255, 0.28);
-            box-shadow: 0 10px 24px rgba(48, 209, 88, 0.42);
-        }
-
-        .tile-title {
-            font-size: 13.5px;
-            font-weight: 800;
-            display: block;
-        }
-
-        .tile-sub {
-            font-size: 11px;
-            opacity: 0.9;
-            display: block;
-            margin-top: 2px;
-        }
-
-        .cc-bottom-row {
-            display: grid;
-            grid-template-columns: 78px 1fr;
+            grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
             gap: 14px;
-            align-items: stretch;
-        }
-
-        .v-slider-wrap {
-            position: relative;
-            height: 176px;
-            border-radius: 26px;
-            background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            overflow: hidden;
-            touch-action: none;
-            cursor: ns-resize;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-end;
-            padding-bottom: 14px;
-        }
-
-        .v-slider-fill {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 100%;
-            background: linear-gradient(180deg, #FFFFFF 0%, #DCEBFF 100%);
-            transition: height 0.06s linear;
-            pointer-events: none;
-        }
-
-        .v-slider-icon {
-            position: relative;
-            z-index: 2;
-            color: #0B1220;
-            pointer-events: none;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .v-slider-pct {
-            font-size: 11px;
-            font-weight: 800;
-        }
-
-        .cc-circles-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        .circle-toggle-wrap {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-
-        .circle-btn {
-            width: 58px;
-            height: 58px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .circle-btn.active {
-            background: var(--hyper-blue);
-            border-color: rgba(255, 255, 255, 0.28);
-            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.45);
-        }
-
-        .circle-btn.danger:hover {
-            background: var(--hyper-red);
-            border-color: transparent;
-        }
-
-        .circle-label {
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--text-secondary);
-            text-align: center;
-            line-height: 1.25;
-        }
-
-        /* ==================== چیدمان اصلی ==================== */
-        .app-shell {
-            width: 100%;
-            max-width: 1440px;
-            margin: 0 auto;
-            padding: 8px 16px 28px;
-            display: grid;
-            grid-template-columns: minmax(0, 1.65fr) minmax(320px, 0.95fr);
-            gap: 18px;
             align-items: start;
         }
 
-        .player-card {
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
             padding: 14px;
             display: flex;
             flex-direction: column;
@@ -484,14 +296,15 @@
             min-width: 0;
         }
 
+        /* بخش ویدیو پلیر */
         .video-stage {
             position: relative;
             width: 100%;
             aspect-ratio: 16 / 9;
-            background: #000;
-            border-radius: 20px;
+            background: #000000;
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm);
             overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.12);
         }
 
         .video-stage video {
@@ -499,155 +312,122 @@
             height: 100%;
             display: block;
             object-fit: contain;
-            background: #000;
+            background: #000000;
         }
 
         .video-stage video::cue {
-            background: rgba(0, 0, 0, 0.72);
-            color: #fff;
-            font-size: 1.05em;
+            background: rgba(0, 0, 0, 0.8);
+            color: #ffffff;
         }
 
         .emoji-layer {
             position: absolute;
             inset: 0;
+            z-index: 4;
             pointer-events: none;
             overflow: hidden;
-            z-index: 6;
         }
 
         .floating-emoji {
             position: absolute;
-            bottom: 14px;
-            font-size: 32px;
-            animation: floatUp 2.4s ease-out forwards;
-            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+            bottom: 12px;
+            font-size: 30px;
+            animation: floatUp 2.2s ease-out forwards;
         }
 
         @keyframes floatUp {
-            0% { transform: translateY(0) scale(0.7); opacity: 0; }
-            15% { opacity: 1; transform: translateY(-20px) scale(1.15); }
-            100% { transform: translateY(-220px) scale(1); opacity: 0; }
+            0% { transform: translateY(0) scale(0.8); opacity: 0; }
+            20% { opacity: 1; transform: translateY(-20px) scale(1.1); }
+            100% { transform: translateY(-210px) scale(1); opacity: 0; }
         }
 
-        .video-overlays {
+        .overlay-layer {
             position: absolute;
-            inset: 12px;
+            inset: 10px;
+            z-index: 6;
             pointer-events: none;
-            z-index: 8;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             align-items: flex-start;
         }
 
-        .overlay-top-stack {
+        .overlay-top {
+            width: 100%;
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            width: 100%;
+            gap: 6px;
             align-items: flex-start;
         }
 
-        .overlay-pill {
+        .buffer-badge {
             pointer-events: auto;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 14px;
-            border-radius: var(--radius-pill);
-            font-size: 12.5px;
+            background: #0f172a;
+            border: 1px solid var(--card-border-hover);
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
             font-weight: 800;
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
         }
 
-        .pill-buffering {
-            background: rgba(15, 23, 42, 0.88);
-            color: #fff;
-            border: 1px solid rgba(255, 255, 255, 0.22);
-        }
-
-        .pill-unmute {
-            background: linear-gradient(135deg, #FF9F0A, #FF6B00);
-            color: #090c1a;
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            box-shadow: 0 8px 24px rgba(255, 159, 10, 0.55);
-            align-self: center;
-        }
-
-        .codec-banner {
+        .codec-warn {
             pointer-events: auto;
             width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 10px 14px;
-            border-radius: 16px;
-            background: rgba(255, 69, 58, 0.92);
-            color: #fff;
+            background: #7f1d1d;
+            border: 1px solid #ef4444;
+            color: #ffffff;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
             font-size: 12px;
             font-weight: 700;
-        }
-
-        .seek-section {
             display: flex;
             align-items: center;
-            gap: 12px;
-            padding: 2px 4px;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .unmute-btn {
+            pointer-events: auto;
+            align-self: center;
+            background: var(--warn);
+            border-color: #d97706;
+            color: #070a12;
+            font-weight: 800;
+            padding: 8px 16px;
+            border-radius: 999px;
+        }
+        .unmute-btn:hover {
+            background: #fbbf24;
+        }
+
+        /* نوار زمان سفارشی */
+        .seek-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
         .time-label {
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
             font-size: 12px;
             font-weight: 700;
-            color: var(--text-secondary);
+            color: var(--text-muted);
             min-width: 48px;
             text-align: center;
             direction: ltr;
         }
 
-        .seek-track-wrap {
-            position: relative;
+        .seek-bar {
             flex: 1;
-            height: 24px;
-            display: flex;
-            align-items: center;
-            touch-action: none;
+            accent-color: var(--accent);
             cursor: pointer;
-        }
-
-        .seek-track {
-            position: relative;
-            width: 100%;
-            height: 10px;
-            border-radius: var(--radius-pill);
-            background: rgba(255, 255, 255, 0.16);
-            overflow: hidden;
-        }
-
-        .seek-fill {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            width: 0%;
-            border-radius: var(--radius-pill);
-            background: linear-gradient(90deg, var(--hyper-blue), var(--hyper-purple), var(--hyper-pink));
-        }
-
-        .seek-input {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            opacity: 0;
-            cursor: pointer;
+            height: 6px;
             direction: ltr;
         }
 
-        .controls-row {
+        /* ردیف کنترل‌های ویدیو */
+        .controls-bar {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
@@ -659,132 +439,59 @@
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 7px;
-        }
-
-        .pill-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
             gap: 6px;
-            padding: 9px 13px;
-            border-radius: var(--radius-pill);
-            background: rgba(255, 255, 255, 0.11);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            color: #fff;
-            font-size: 12.5px;
-            font-weight: 700;
-            min-height: 38px;
         }
 
-        .pill-btn:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-
-        .pill-btn-primary {
-            background: linear-gradient(135deg, var(--hyper-blue), #0066D6);
-            border-color: rgba(255, 255, 255, 0.24);
-            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.4);
-        }
-
-        .pill-btn-orange {
-            background: rgba(255, 159, 10, 0.2);
-            border-color: rgba(255, 159, 10, 0.45);
-            color: #FDE68A;
-        }
-
-        .pill-btn-green {
-            background: rgba(48, 209, 88, 0.2);
-            border-color: rgba(48, 209, 88, 0.45);
-            color: #86EFAC;
-        }
-
-        .speed-select {
-            padding: 8px 10px;
-            border-radius: var(--radius-pill);
-            background: rgba(255, 255, 255, 0.11);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            color: #fff;
-            font-size: 12.5px;
-            font-weight: 700;
-            min-height: 38px;
-            cursor: pointer;
-        }
-
-        .speed-select option {
-            background: #0f172a;
-            color: #fff;
-        }
-
-        /* ==================== پنل کناری ==================== */
-        .side-panel {
-            padding: 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            min-height: 520px;
-            min-width: 0;
-        }
-
-        .segmented-tabs {
+        /* تب‌های پنل کناری */
+        .tabs {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 6px;
-            padding: 5px;
-            border-radius: 18px;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: #0b1220;
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            padding: 4px;
         }
 
-        .seg-tab {
-            padding: 9px 8px;
-            border-radius: 14px;
+        .tab-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            padding: 7px 6px;
             font-size: 12.5px;
-            font-weight: 800;
-            color: var(--text-secondary);
+            font-weight: 700;
+            border-radius: 6px;
+        }
+        .tab-btn:hover {
+            color: var(--text-main);
+            background: #182235;
+        }
+        .tab-btn.active {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        .col { display: flex; flex-direction: column; gap: 8px; }
+        .row { display: flex; gap: 8px; align-items: center; }
+        .label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+
+        .file-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px dashed var(--card-border-hover);
+            background: #0b1220;
+            color: var(--text-main);
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
             text-align: center;
         }
-
-        .seg-tab.active {
-            background: var(--hyper-blue);
-            color: #fff;
-            box-shadow: 0 6px 16px rgba(14, 165, 233, 0.45);
-        }
-
-        .tab-pane {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            flex: 1;
-        }
-
-        .field-label {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--text-secondary);
-            margin-bottom: 6px;
-            display: block;
-        }
-
-        .text-input {
-            width: 100%;
-            min-width: 0;
-            padding: 11px 14px;
-            border-radius: 16px;
-            background: rgba(0, 0, 0, 0.32);
-            border: 1px solid var(--glass-border);
-            color: #fff;
-            font-size: 13px;
-        }
-
-        .text-input:focus {
-            border-color: var(--hyper-blue);
-        }
-
-        .input-row {
-            display: flex;
-            gap: 8px;
-            min-width: 0;
+        .file-btn:hover {
+            border-color: var(--accent);
+            background: #142033;
         }
 
         .sample-grid {
@@ -793,170 +500,154 @@
             gap: 8px;
         }
 
-        .file-drop-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: 100%;
-            padding: 12px;
-            border-radius: 16px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px dashed rgba(255, 255, 255, 0.28);
-            color: #fff;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .file-drop-btn:hover {
-            background: rgba(255, 255, 255, 0.14);
-            border-color: var(--hyper-blue);
-        }
-
-        .chat-messages {
-            flex: 1;
-            min-height: 290px;
-            max-height: 390px;
+        /* چت زنده */
+        .chat-box {
+            min-height: 260px;
+            max-height: 360px;
             overflow-y: auto;
+            background: #0b1220;
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            padding: 10px;
             display: flex;
             flex-direction: column;
             gap: 8px;
-            padding: 4px;
         }
 
-        .chat-bubble {
+        .chat-msg {
             max-width: 86%;
-            padding: 9px 13px;
-            border-radius: 18px;
+            padding: 8px 11px;
+            border-radius: 10px;
             font-size: 13px;
             word-break: break-word;
             align-self: flex-end;
-            background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: var(--card-surface);
+            border: 1px solid var(--card-border);
         }
-
-        .chat-bubble.self {
+        .chat-msg.self {
             align-self: flex-start;
-            background: linear-gradient(135deg, var(--hyper-blue), #0066D6);
-            border-color: transparent;
+            background: #0c4a6e;
+            border-color: #0284c7;
         }
-
-        .chat-bubble.system {
+        .chat-msg.system {
             align-self: center;
             max-width: 96%;
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--text-secondary);
             font-size: 11.5px;
-            padding: 5px 12px;
-            border-radius: var(--radius-pill);
+            color: var(--text-muted);
+            background: transparent;
+            border: 1px solid var(--card-border);
+            border-radius: 999px;
+            padding: 3px 10px;
         }
-
         .chat-sender {
+            display: block;
             font-size: 10.5px;
             font-weight: 800;
-            opacity: 0.85;
+            color: #93c5fd;
             margin-bottom: 2px;
-            display: block;
         }
 
         .emoji-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 6px;
-            padding: 6px 8px;
-            border-radius: 16px;
-            background: rgba(0, 0, 0, 0.25);
+            gap: 4px;
+            background: #0b1220;
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            padding: 4px;
+        }
+        .emoji-bar button {
+            border: none;
+            background: transparent;
+            font-size: 19px;
+            padding: 4px 6px;
+            min-height: auto;
+        }
+        .emoji-bar button:hover {
+            background: var(--card-surface);
         }
 
-        .emoji-btn {
-            font-size: 20px;
-            padding: 4px 8px;
-            border-radius: 12px;
-        }
-
-        .emoji-btn:hover {
-            background: rgba(255, 255, 255, 0.16);
-            transform: scale(1.18);
-        }
-
-        .playlist-list {
+        /* لیست پخش */
+        .playlist-box {
             display: flex;
             flex-direction: column;
             gap: 8px;
-            max-height: 360px;
+            max-height: 330px;
             overflow-y: auto;
         }
-
+        .playlist-empty {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 12.5px;
+            padding: 18px 8px;
+            border: 1px dashed var(--card-border);
+            border-radius: var(--radius-sm);
+        }
         .playlist-item {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            padding: 10px 12px;
-            border-radius: 16px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            background: #0b1220;
+            border: 1px solid var(--card-border);
         }
-
         .playlist-title {
-            font-size: 12.5px;
-            font-weight: 700;
+            flex: 1;
+            min-width: 0;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            flex: 1;
+            font-size: 12.5px;
+            font-weight: 700;
         }
 
-        /* ==================== مودال اتاق و اتصال ==================== */
+        /* مودال اتاق و اتصال */
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            z-index: 60;
-            background: rgba(4, 6, 14, 0.72);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
+            z-index: 50;
+            background: rgba(0, 0, 0, 0.72);
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 16px;
+            padding: 14px;
         }
 
-        .modal-box {
-            width: min(94vw, 480px);
+        .modal {
+            width: min(95vw, 480px);
             max-height: 90vh;
             overflow-y: auto;
-            padding: 20px;
-            background: var(--glass-bg-strong);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 28px;
-            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7);
+            background: var(--card-bg);
+            border: 1px solid var(--card-border-hover);
+            border-radius: var(--radius);
+            padding: 16px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 12px;
         }
 
-        .modal-head {
+        .modal-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
         }
-
-        .modal-head h2 {
-            margin: 0;
-            font-size: 16px;
+        .modal-header h2 {
+            font-size: 15.5px;
             font-weight: 800;
         }
 
-        .room-code-box {
+        .room-box {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 14px 16px;
-            border-radius: 18px;
-            background: rgba(14, 165, 233, 0.2);
-            border: 1px solid rgba(14, 165, 233, 0.45);
+            gap: 10px;
+            background: #0b1220;
+            border: 1px solid var(--accent);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
         }
 
         .room-code-big {
@@ -965,315 +656,183 @@
             font-weight: 900;
             letter-spacing: 4px;
             direction: ltr;
+            color: #ffffff;
         }
 
-        textarea.code-area {
-            width: 100%;
-            min-height: 74px;
-            padding: 10px 12px;
-            border-radius: 14px;
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid var(--glass-border);
-            color: #E2E8F0;
+        textarea.sig-area {
+            min-height: 70px;
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
             font-size: 11px;
             direction: ltr;
             resize: vertical;
         }
 
-        /* ==================== اعلان‌های Toast ==================== */
-        .toast-wrap {
+        /* اعلان‌ها (Toast) */
+        .toast-container {
             position: fixed;
-            bottom: 18px;
+            bottom: 16px;
             left: 50%;
             transform: translateX(-50%);
             z-index: 80;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 6px;
             pointer-events: none;
-            width: min(92vw, 400px);
+            width: min(92vw, 380px);
             align-items: center;
         }
-
         .toast {
-            padding: 10px 16px;
-            border-radius: var(--radius-pill);
-            background: rgba(15, 23, 42, 0.94);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: #fff;
+            background: #0f172a;
+            border: 1px solid var(--card-border-hover);
+            color: #f8fafc;
+            padding: 8px 14px;
+            border-radius: 999px;
             font-size: 12.5px;
             font-weight: 700;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
             text-align: center;
-            transition: opacity 0.25s ease, transform 0.25s ease;
         }
+        .toast.ok { border-color: var(--ok); color: #86efac; }
+        .toast.warn { border-color: var(--warn); color: #fde68a; }
+        .toast.err { border-color: var(--danger); color: #fca5a5; }
 
-        .toast.success { border-color: rgba(48, 209, 88, 0.65); color: #86EFAC; }
-        .toast.error { border-color: rgba(255, 69, 58, 0.65); color: #FCA5A5; }
-        .toast.warning { border-color: rgba(255, 159, 10, 0.65); color: #FDE68A; }
-
-        /* ==================== واکنش‌گرایی ==================== */
+        /* واکنش‌گرایی موبایل */
         @media (max-width: 960px) {
-            .app-shell {
+            .main-grid {
                 grid-template-columns: 1fr;
-                padding: 6px 12px 24px;
-            }
-            .brand-text span {
-                display: none;
-            }
-            .side-panel {
-                min-height: auto;
             }
         }
-
-        @media (max-width: 520px) {
-            .top-bar {
-                padding: 10px;
-            }
-            .brand-text h1 {
-                display: none;
-            }
-            .cc-toggle-btn span {
-                display: none;
-            }
-            .island-text {
-                max-width: 125px;
-            }
-            .pill-btn {
-                padding: 8px 10px;
-                font-size: 12px;
-            }
+        @media (max-width: 560px) {
+            .app { padding: 10px; gap: 10px; }
+            .header { padding: 10px; }
+            .header-name-input { width: 100px; }
+            .controls-bar { gap: 6px; }
+            button { padding: 7px 10px; font-size: 12px; }
         }
     </style>
 </head>
 <body>
-    <!-- پس‌زمینه متحرک HyperOS About Phone -->
+    <!-- پس‌زمینه چرخان با رنگ‌های بنفش، سبز، صورتی و آبی -->
     <div class="aurora-bg" aria-hidden="true">
         <div id="auroraWheel" class="aurora-wheel"></div>
-        <div class="aurora-glow"></div>
+        <div class="aurora-veil"></div>
     </div>
 
-    <div class="app-layer">
-        <!-- نوار شناور بالا + HyperIsland -->
-        <header class="top-bar">
-            <div class="brand">
-                <div class="brand-logo" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
-                        <path d="M8 5v14l11-7z"/>
-                    </svg>
+    <div class="app">
+        <!-- نوار بالای ساده -->
+        <header class="header">
+            <div class="header-left">
+                <div class="brand">
+                    <span class="brand-mark">▶</span>
+                    <span>انی‌سینک</span>
                 </div>
-                <div class="brand-text">
-                    <h1>انی‌سینک</h1>
-                    <span>تماشای همزمان انیمه</span>
+                <div class="status-badge">
+                    <span id="statusDot" class="status-dot"></span>
+                    <span id="statusText">آفلاین</span>
                 </div>
+                <span id="roomCodeBadge" class="room-code-pill">-----</span>
             </div>
 
-            <button id="hyperIslandBtn" type="button" class="hyper-island" title="تنظیمات اتاق و لینک دعوت">
-                <span id="statusDot" class="status-dot"></span>
-                <span id="islandStatusText" class="island-text">آفلاین — ورود به اتاق</span>
-                <span id="islandRoomCode" class="island-code hidden">-----</span>
-            </button>
-
-            <button id="ccToggleBtn" type="button" class="cc-toggle-btn" title="باز کردن مرکز کنترل HyperOS">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                    <line x1="4" y1="6" x2="20" y2="6"/>
-                    <circle cx="9" cy="6" r="2.2" fill="currentColor"/>
-                    <line x1="4" y1="12" x2="20" y2="12"/>
-                    <circle cx="15" cy="12" r="2.2" fill="currentColor"/>
-                    <line x1="4" y1="18" x2="20" y2="18"/>
-                    <circle cx="10" cy="18" r="2.2" fill="currentColor"/>
-                </svg>
-                <span>مرکز کنترل</span>
-            </button>
+            <div class="header-right">
+                <input id="usernameInput" class="header-name-input" type="text" placeholder="نام شما" maxlength="24" aria-label="نام کاربری">
+                <button id="meetModeBtn" type="button" class="btn-ok">حالت میت (ضد قطع): فعال</button>
+                <button id="openRoomModalBtn" type="button" class="btn-accent">اتاق / لینک دعوت</button>
+                <button id="clearStorageBtn" type="button" class="btn-danger">پاک‌سازی حافظه</button>
+            </div>
         </header>
 
-        <!-- پس‌زمینه و پنل کشویی مرکز کنترل HyperOS -->
-        <div id="ccBackdrop" class="cc-backdrop"></div>
-        <aside id="ccDrawer" class="cc-drawer" aria-label="مرکز کنترل HyperOS">
-            <div class="cc-header">
-                <span class="cc-title">مرکز کنترل HyperOS</span>
-                <button id="ccCloseBtn" type="button" class="pill-btn" style="padding:4px 10px;min-height:28px;">✕</button>
-            </div>
-
-            <div class="cc-name-row">
-                <input id="usernameInput" type="text" class="cc-name-input" placeholder="نام نمایشی شما (مثلاً آرش)" maxlength="24">
-            </div>
-
-            <div class="cc-top-tiles">
-                <button id="tileRoomBtn" type="button" class="squircle-tile">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-                    </svg>
-                    <div>
-                        <span class="tile-title">اتاق و لینک دعوت</span>
-                        <span id="tileRoomSub" class="tile-sub">آفلاین</span>
-                    </div>
-                </button>
-
-                <button id="tileMeetBtn" type="button" class="squircle-tile active-green">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                    </svg>
-                    <div>
-                        <span class="tile-title">حالت میت (ضد قطع)</span>
-                        <span id="tileMeetSub" class="tile-sub">فعال</span>
-                    </div>
-                </button>
-            </div>
-
-            <div class="cc-bottom-row">
-                <div id="vVolumeSlider" class="v-slider-wrap" title="تنظیم صدا (بکشید)">
-                    <div id="vVolumeFill" class="v-slider-fill"></div>
-                    <div class="v-slider-icon">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
-                        </svg>
-                        <span id="vVolumePct" class="v-slider-pct">100%</span>
-                    </div>
-                </div>
-
-                <div class="cc-circles-grid">
-                    <div class="circle-toggle-wrap">
-                        <button id="btnPip" type="button" class="circle-btn" title="تصویر در تصویر">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="2" y="4" width="20" height="16" rx="3"/>
-                                <rect x="11" y="11" width="9" height="7" rx="1.5" fill="currentColor"/>
-                            </svg>
-                        </button>
-                        <span class="circle-label">تصویر در تصویر</span>
-                    </div>
-
-                    <div class="circle-toggle-wrap">
-                        <button id="btnPeerBuffer" type="button" class="circle-btn" title="توقف هنگام بافر دوست">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <circle cx="12" cy="12" r="9"/>
-                                <path d="M10 9v6M14 9v6"/>
-                            </svg>
-                        </button>
-                        <span class="circle-label">توقف هنگام بافر دوست</span>
-                    </div>
-
-                    <div class="circle-toggle-wrap">
-                        <button id="btnNativeControls" type="button" class="circle-btn" title="کنترلر پیش‌فرض مرورگر">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="2" y="5" width="20" height="14" rx="3"/>
-                                <polygon points="10,9 15,12 10,15" fill="currentColor"/>
-                            </svg>
-                        </button>
-                        <span class="circle-label">کنترلر پیش‌فرض</span>
-                    </div>
-
-                    <div class="circle-toggle-wrap">
-                        <button id="btnClearStorage" type="button" class="circle-btn danger" title="پاک‌سازی حافظه">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="3 6 5 6 21 6"/>
-                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-                                <path d="M10 11v6M14 11v6"/>
-                            </svg>
-                        </button>
-                        <span class="circle-label">پاک‌سازی حافظه</span>
-                    </div>
-                </div>
-            </div>
-        </aside>
-
-        <!-- بدنه اصلی -->
-        <main class="app-shell">
-            <section class="glass-card player-card">
+        <!-- چیدمان اصلی -->
+        <main class="main-grid">
+            <!-- ستون ویدیو پلیر -->
+            <section class="card">
                 <div id="videoStage" class="video-stage">
                     <video id="videoPlayer" playsinline preload="metadata"></video>
                     <div id="emojiLayer" class="emoji-layer"></div>
-
-                    <div class="video-overlays">
-                        <div class="overlay-top-stack">
-                            <div id="bufferingPill" class="overlay-pill pill-buffering hidden">در حال بافر...</div>
-                            <div id="codecBanner" class="codec-banner hidden">
+                    <div class="overlay-layer">
+                        <div class="overlay-top">
+                            <div id="bufferBadge" class="buffer-badge hidden">در حال بافر...</div>
+                            <div id="codecWarn" class="codec-warn hidden">
                                 <span>⚠️ مرورگر گوشی تصویر کدک x265 / 10-bit MKV را پشتیبانی نمی‌کند. لطفاً نسخه MP4 یا x264 امتحان کنید.</span>
-                                <button id="dismissCodecBtn" type="button" style="color:#fff;font-weight:800;padding:2px 6px;">✕</button>
+                                <button id="closeCodecWarnBtn" type="button" style="padding:2px 8px;min-height:auto;">✕</button>
                             </div>
                         </div>
-                        <button id="unmutePill" type="button" class="overlay-pill pill-unmute hidden">🔊 پخش بی‌صدا شد — برای وصل صدا بزنید</button>
+                        <button id="unmuteBtn" type="button" class="unmute-btn hidden">🔊 پخش بی‌صدا شد — برای وصل صدا بزنید</button>
                     </div>
                 </div>
 
-                <div class="seek-section">
-                    <span id="currentTimeLabel" class="time-label">00:00</span>
-                    <div class="seek-track-wrap">
-                        <div class="seek-track">
-                            <div id="seekFill" class="seek-fill"></div>
-                        </div>
-                        <input id="seekSlider" class="seek-input" type="range" min="0" max="100" step="0.1" value="0" aria-label="زمان ویدیو">
-                    </div>
-                    <span id="durationLabel" class="time-label">00:00</span>
+                <!-- نوار زمان -->
+                <div class="seek-row">
+                    <span id="curTimeLabel" class="time-label">00:00</span>
+                    <input id="seekBar" class="seek-bar" type="range" min="0" max="100" step="0.1" value="0" aria-label="نوار زمان">
+                    <span id="durTimeLabel" class="time-label">00:00</span>
                 </div>
 
-                <div class="controls-row">
+                <!-- دکمه‌های کنترل -->
+                <div class="controls-bar">
                     <div class="controls-group">
-                        <button id="playPauseBtn" type="button" class="pill-btn pill-btn-primary">▶ پخش</button>
-                        <button id="back10Btn" type="button" class="pill-btn">-10s</button>
-                        <button id="fwd10Btn" type="button" class="pill-btn">+10s</button>
-                        <button id="skipIntroBtn" type="button" class="pill-btn pill-btn-orange">+۸۵s تیتراژ</button>
-                        <button id="forceSyncBtn" type="button" class="pill-btn pill-btn-green">همگام‌سازی الان</button>
+                        <button id="playPauseBtn" type="button" class="btn-accent">▶ پخش</button>
+                        <button id="back10Btn" type="button">-10s</button>
+                        <button id="fwd10Btn" type="button">+10s</button>
+                        <button id="skipIntroBtn" type="button" class="btn-warn">+۸۵s تیتراژ</button>
+                        <button id="syncNowBtn" type="button" class="btn-ok">همگام‌سازی الان</button>
                     </div>
-
                     <div class="controls-group">
-                        <select id="speedSelect" class="speed-select" title="سرعت پخش">
+                        <select id="speedSelect" aria-label="سرعت پخش">
                             <option value="0.75">0.75x</option>
                             <option value="1" selected>1x</option>
                             <option value="1.25">1.25x</option>
                             <option value="1.5">1.5x</option>
                             <option value="2">2x</option>
                         </select>
-
-                        <label class="pill-btn" style="cursor:pointer;" title="بارگذاری زیرنویس .srt یا .vtt">
+                        <label class="file-btn" style="padding:6px 10px;border-style:solid;min-height:34px;">
                             زیرنویس
-                            <input id="subtitleFileInput" type="file" accept=".srt,.vtt" class="hidden">
+                            <input id="subFileInput" type="file" accept=".srt,.vtt" class="hidden">
                         </label>
-
-                        <button id="fullscreenBtn" type="button" class="pill-btn" title="تمام‌صفحه">⛶</button>
+                        <button id="nativeCtrlBtn" type="button">کنترلر مرورگر</button>
+                        <button id="pipBtn" type="button">PiP</button>
+                        <button id="fullscreenBtn" type="button">تمام‌صفحه</button>
                     </div>
                 </div>
             </section>
 
-            <aside class="glass-card side-panel">
-                <div class="segmented-tabs" role="tablist">
-                    <button type="button" class="seg-tab active" data-tab="source">لینک و فایل</button>
-                    <button type="button" class="seg-tab" data-tab="chat">چت زنده</button>
-                    <button type="button" class="seg-tab" data-tab="playlist">لیست پخش</button>
+            <!-- ستون کناری (۳ تب ساده) -->
+            <aside class="card">
+                <div class="tabs">
+                    <button type="button" class="tab-btn active" data-side-tab="source">لینک و فایل</button>
+                    <button type="button" class="tab-btn" data-side-tab="chat">چت زنده</button>
+                    <button type="button" class="tab-btn" data-side-tab="playlist">لیست پخش</button>
                 </div>
 
-                <div id="pane-source" class="tab-pane">
-                    <div>
-                        <label for="videoUrlInput" class="field-label">لینک مستقیم ویدیو (MP4 / MKV x264 / WebM)</label>
-                        <div class="input-row">
-                            <input id="videoUrlInput" type="url" class="text-input" placeholder="https://example.com/anime.mp4" dir="ltr">
-                            <button id="loadUrlBtn" type="button" class="pill-btn pill-btn-primary">بارگذاری</button>
+                <!-- تب ۱: لینک و فایل -->
+                <div id="side-source" class="col">
+                    <div class="col" style="gap:6px;">
+                        <label for="videoUrlInput" class="label">لینک مستقیم ویدیو (MP4 / MKV x264 / WebM)</label>
+                        <div class="row">
+                            <input id="videoUrlInput" type="url" placeholder="https://example.com/anime.mp4" dir="ltr">
+                            <button id="loadUrlBtn" type="button" class="btn-accent">بارگذاری</button>
                         </div>
                     </div>
 
-                    <div>
-                        <span class="field-label">انتخاب فایل ویدیو از حافظه دستگاه</span>
-                        <label class="file-drop-btn">
-                            <span>📁 انتخاب فایل محلی (MP4 / MKV)</span>
-                            <input id="localVideoInput" type="file" accept="video/*,.mkv" class="hidden">
+                    <div class="col" style="gap:6px;">
+                        <span class="label">انتخاب فایل از حافظه دستگاه</span>
+                        <label class="file-btn">
+                            📁 انتخاب فایل ویدیو (MP4 / MKV)
+                            <input id="localFileInput" type="file" accept="video/*,.mkv" class="hidden">
                         </label>
                     </div>
 
-                    <div>
-                        <span class="field-label">ویدیوهای تست سریع (MP4 استاندارد)</span>
+                    <div class="col" style="gap:6px;">
+                        <span class="label">ویدیوهای تست سریع (MP4 استاندارد)</span>
                         <div class="sample-grid">
-                            <button type="button" class="pill-btn sample-btn" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4">تست Sintel</button>
-                            <button type="button" class="pill-btn sample-btn" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4">تست Big Buck Bunny</button>
+                            <button type="button" class="sample-btn" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4">تست Sintel</button>
+                            <button type="button" class="sample-btn" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4">تست Big Buck Bunny</button>
                         </div>
                     </div>
                 </div>
 
-                <div id="pane-chat" class="tab-pane hidden">
-                    <div id="chatMessages" class="chat-messages"></div>
-
-                    <div class="emoji-bar" aria-label="واکنش سریع">
+                <!-- تب ۲: چت زنده -->
+                <div id="side-chat" class="col hidden">
+                    <div id="chatBox" class="chat-box"></div>
+                    <div class="emoji-bar">
                         <button type="button" class="emoji-btn" data-emoji="❤️">❤️</button>
                         <button type="button" class="emoji-btn" data-emoji="😂">😂</button>
                         <button type="button" class="emoji-btn" data-emoji="🔥">🔥</button>
@@ -1281,155 +840,136 @@
                         <button type="button" class="emoji-btn" data-emoji="😱">😱</button>
                         <button type="button" class="emoji-btn" data-emoji="👏">👏</button>
                     </div>
-
-                    <form id="chatForm" class="input-row">
-                        <input id="chatInput" type="text" class="text-input" placeholder="پیامی بنویسید..." autocomplete="off">
-                        <button type="submit" class="pill-btn pill-btn-primary">ارسال</button>
+                    <form id="chatForm" class="row">
+                        <input id="chatInput" type="text" placeholder="پیامی بنویسید..." autocomplete="off">
+                        <button type="submit" class="btn-accent">ارسال</button>
                     </form>
                 </div>
 
-                <div id="pane-playlist" class="tab-pane hidden">
-                    <div class="input-row">
-                        <input id="plTitleInput" type="text" class="text-input" placeholder="نام قسمت (مثلاً قسمت ۲)">
+                <!-- تب ۳: لیست پخش -->
+                <div id="side-playlist" class="col hidden">
+                    <input id="plTitleInput" type="text" placeholder="نام قسمت (مثلاً قسمت ۲)">
+                    <div class="row">
+                        <input id="plUrlInput" type="url" placeholder="لینک مستقیم قسمت" dir="ltr">
+                        <button id="addPlBtn" type="button" class="btn-accent">افزودن</button>
                     </div>
-                    <div class="input-row">
-                        <input id="plUrlInput" type="url" class="text-input" placeholder="لینک مستقیم قسمت" dir="ltr">
-                        <button id="addPlaylistBtn" type="button" class="pill-btn pill-btn-primary">افزودن</button>
-                    </div>
-                    <div id="playlistList" class="playlist-list"></div>
+                    <div id="playlistBox" class="playlist-box"></div>
                 </div>
             </aside>
         </main>
     </div>
 
     <!-- مودال اتاق و اتصال -->
-    <div id="roomModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-        <div class="modal-box">
-            <div class="modal-head">
-                <h2>اتصال و اتاق تماشای همزمان</h2>
-                <button id="closeRoomModalBtn" type="button" class="pill-btn" style="padding:4px 10px;min-height:28px;">✕</button>
+    <div id="roomModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>اتاق و لینک دعوت</h2>
+                <button id="closeRoomModalBtn" type="button">✕</button>
             </div>
 
-            <div class="segmented-tabs" style="grid-template-columns: 1fr 1fr;">
-                <button type="button" class="seg-tab active" data-rtab="quick">ورود با کد و لینک دعوت</button>
-                <button type="button" class="seg-tab" data-rtab="manual">اتصال دستی بدون سرور</button>
+            <div class="tabs" style="grid-template-columns:1fr 1fr;">
+                <button type="button" class="tab-btn active" data-modal-tab="invite">اتاق و لینک دعوت</button>
+                <button type="button" class="tab-btn" data-modal-tab="manual">اتصال دستی (WebRTC)</button>
             </div>
 
-            <div id="rtab-quick" class="tab-pane">
-                <div class="room-code-box">
+            <!-- تب ۱: کد اتاق و لینک دعوت -->
+            <div id="modal-invite" class="col">
+                <div class="room-box">
                     <div>
-                        <span class="field-label" style="margin:0;">کد اتاق فعلی</span>
+                        <span class="label">کد اتاق فعلی</span>
                         <div id="modalRoomCode" class="room-code-big">-----</div>
                     </div>
-                    <button id="createRoomBtn" type="button" class="pill-btn pill-btn-primary">ساخت اتاق جدید</button>
+                    <button id="createRoomBtn" type="button" class="btn-accent">ساخت اتاق جدید</button>
                 </div>
 
-                <div class="input-row">
-                    <button id="copyInviteLinkBtn" type="button" class="pill-btn pill-btn-green" style="flex:1;">کپی لینک دعوت (?room=CODE)</button>
-                </div>
+                <button id="copyInviteLinkBtn" type="button" class="btn-ok">کپی لینک دعوت (?room=CODE)</button>
 
-                <div>
-                    <label for="joinCodeInput" class="field-label">ورود به اتاق دوست با کد ۵ کاراکتری</label>
-                    <div class="input-row">
-                        <input id="joinCodeInput" type="text" class="text-input" placeholder="مثلاً AB12C" maxlength="8" dir="ltr" style="text-transform:uppercase;">
-                        <button id="joinRoomBtn" type="button" class="pill-btn pill-btn-primary">ورود</button>
+                <div class="col" style="gap:6px;margin-top:4px;">
+                    <label for="joinRoomInput" class="label">ورود با کد ۵ کاراکتری دوست</label>
+                    <div class="row">
+                        <input id="joinRoomInput" type="text" placeholder="مثلاً AB12C" maxlength="8" dir="ltr">
+                        <button id="joinRoomBtn" type="button" class="btn-accent">ورود</button>
                     </div>
                 </div>
             </div>
 
-            <div id="rtab-manual" class="tab-pane hidden">
-                <div>
-                    <span class="field-label">۱. میزبان: ساخت کد دعوت (Offer)</span>
-                    <div class="input-row" style="margin-bottom:8px;">
-                        <button id="rtcCreateOfferBtn" type="button" class="pill-btn pill-btn-primary" style="flex:1;">ساخت کد دعوت</button>
-                        <button id="rtcCopyOfferBtn" type="button" class="pill-btn">کپی</button>
-                    </div>
-                    <textarea id="rtcOfferOut" class="code-area" readonly placeholder="کد AS1:... اینجا ساخته می‌شود"></textarea>
+            <!-- تب ۲: اتصال دستی WebRTC -->
+            <div id="modal-manual" class="col hidden">
+                <span class="label">۱. میزبان: ساخت کد دعوت (Offer)</span>
+                <div class="row">
+                    <button id="makeOfferBtn" type="button" class="btn-accent" style="flex:1;">ساخت کد دعوت</button>
+                    <button id="copyOfferBtn" type="button">کپی</button>
                 </div>
+                <textarea id="offerOutput" class="sig-area" readonly placeholder="کد AS1:... اینجا ساخته می‌شود"></textarea>
 
-                <div>
-                    <span class="field-label">۲. مهمان: جای‌گذاری کد دعوت و ساخت کد پاسخ (Answer)</span>
-                    <textarea id="rtcRemoteOfferIn" class="code-area" placeholder="کد دعوت میزبان (AS1:...) را اینجا بگذارید"></textarea>
-                    <div class="input-row" style="margin:8px 0;">
-                        <button id="rtcAcceptOfferBtn" type="button" class="pill-btn pill-btn-green" style="flex:1;">ساخت کد پاسخ</button>
-                        <button id="rtcCopyAnswerBtn" type="button" class="pill-btn">کپی پاسخ</button>
-                    </div>
-                    <textarea id="rtcAnswerOut" class="code-area" readonly placeholder="کد پاسخ شما اینجا ساخته می‌شود"></textarea>
+                <span class="label">۲. مهمان: جای‌گذاری Offer و ساخت Answer</span>
+                <textarea id="offerInput" class="sig-area" placeholder="کد دعوت میزبان (AS1:...) را اینجا بگذارید"></textarea>
+                <div class="row">
+                    <button id="makeAnswerBtn" type="button" class="btn-ok" style="flex:1;">ساخت کد پاسخ</button>
+                    <button id="copyAnswerBtn" type="button">کپی</button>
                 </div>
+                <textarea id="answerOutput" class="sig-area" readonly placeholder="کد پاسخ شما اینجا ساخته می‌شود"></textarea>
 
-                <div>
-                    <span class="field-label">۳. میزبان: جای‌گذاری کد پاسخ مهمان برای تکمیل اتصال</span>
-                    <textarea id="rtcRemoteAnswerIn" class="code-area" placeholder="کد پاسخ مهمان (AS1:...) را اینجا بگذارید"></textarea>
-                    <button id="rtcCompleteBtn" type="button" class="pill-btn pill-btn-primary" style="width:100%;margin-top:8px;">تکمیل اتصال مستقیم</button>
-                </div>
+                <span class="label">۳. میزبان: جای‌گذاری Answer مهمان برای تکمیل اتصال</span>
+                <textarea id="answerInput" class="sig-area" placeholder="کد پاسخ مهمان (AS1:...) را اینجا بگذارید"></textarea>
+                <button id="completeRtcBtn" type="button" class="btn-accent">تکمیل اتصال مستقیم</button>
             </div>
         </div>
     </div>
 
-    <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+    <div id="toastContainer" class="toast-container"></div>
 
     <script>
         (function () {
             'use strict';
 
             const $ = (id) => document.getElementById(id);
-            const STORAGE_KEY = 'anisync_hyperos_v8_state';
-            const MY_ID = 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-            const textEncoder = new TextEncoder();
-            const textDecoder = new TextDecoder();
+            const STORAGE_KEY = 'anisync_clean_v1_state';
+            const MY_ID = 'u_' + Math.random().toString(36).slice(2, 10);
+            const utf8Enc = new TextEncoder();
+            const utf8Dec = new TextDecoder();
 
             const video = $('videoPlayer');
-            const seekSlider = $('seekSlider');
-            const seekFill = $('seekFill');
+            const seekBar = $('seekBar');
 
             const state = {
                 username: 'کاربر',
                 roomCode: '',
                 videoUrl: '',
-                volume: 1,
-                meetMode: true,
-                pauseOnPeerBuffer: false,
+                savedTime: 0,
+                meetAntiPause: true,
                 nativeControls: false,
                 playlist: [],
                 chat: [],
                 peerName: '',
                 peerLastSeen: 0,
-                peerReplied: false,
-                connectedBroker: '',
                 pendingSync: null,
                 isDraggingSeek: false,
-                isApplyingRemote: false,
+                applyingRemote: false,
                 remoteGuardTimer: null,
-                userPausedIntentionally: false,
-                restoredTimeOnce: false,
-                savedTime: 0,
                 softSyncTimer: null,
-                bufferBadgeTimer: null,
+                bufferTimer: null,
                 codecCheckTimer: null,
-                wakeLock: null
+                userPaused: false
             };
 
             let bc = null;
-            let rtcPeer = null;
-            let rtcChannel = null;
+            let pc = null;
+            let dc = null;
+            let wakeLock = null;
 
-            /* ==================== ابزارک‌های کمکی ==================== */
-            function showToast(msg, type = 'info') {
-                const wrap = $('toastWrap');
+            /* ==================== ابزارهای کمکی ==================== */
+            function showToast(message, type = 'info') {
                 const el = document.createElement('div');
-                el.className = 'toast ' + type;
-                el.textContent = msg;
-                wrap.appendChild(el);
-                setTimeout(() => {
-                    el.style.opacity = '0';
-                    el.style.transform = 'translateY(8px)';
-                    setTimeout(() => el.remove(), 260);
-                }, 3200);
+                el.className = 'toast' + (type !== 'info' ? ' ' + type : '');
+                el.textContent = message;
+                $('toastContainer').appendChild(el);
+                setTimeout(() => el.remove(), 3000);
             }
 
-            function formatTime(sec) {
-                if (typeof sec !== 'number' || !Number.isFinite(sec) || sec < 0) return '00:00';
-                const total = Math.floor(sec);
+            function formatTime(seconds) {
+                if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0) return '00:00';
+                const total = Math.floor(seconds);
                 const h = Math.floor(total / 3600);
                 const m = Math.floor((total % 3600) / 60);
                 const s = total % 60;
@@ -1464,63 +1004,71 @@
                 return out;
             }
 
-            function getShareableUrl() {
+            function shareableVideoUrl() {
                 return (state.videoUrl && /^https?:\/\//i.test(state.videoUrl)) ? state.videoUrl : '';
             }
 
-            /* ==================== کلاینت خالص MQTT 3.1.1 over WebSocket ==================== */
+            async function updateWakeLock() {
+                try {
+                    if (state.meetAntiPause && 'wakeLock' in navigator) {
+                        if (!wakeLock) wakeLock = await navigator.wakeLock.request('screen');
+                    } else if (wakeLock) {
+                        await wakeLock.release();
+                        wakeLock = null;
+                    }
+                } catch (_) {}
+            }
+
+            /* ==================== کلاینت خالص MQTT 3.1.1 روی WebSocket ==================== */
             class PureMqttClient {
                 constructor() {
                     this.ws = null;
                     this.brokers = [
-                        { name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' },
-                        { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' },
-                        { name: 'Mosquitto', url: 'wss://test.mosquitto.org:8081/mqtt' }
+                        'wss://broker.emqx.io:8084/mqtt',
+                        'wss://broker.hivemq.com:8884/mqtt'
                     ];
                     this.topic = '';
-                    this.pingTimer = null;
-                    this.reconnectTimer = null;
                     this.connected = false;
                     this.packetId = 1;
-                    this.rxBuffer = new Uint8Array(0);
+                    this.buffer = new Uint8Array(0);
+                    this.pingTimer = null;
                     this.onMessage = null;
                     this.onStatus = null;
                 }
 
-                encodeRemainingLength(len) {
-                    const out = [];
-                    let x = len;
+                encodeVarLen(n) {
+                    const bytes = [];
                     do {
-                        let digit = x % 128;
-                        x = Math.floor(x / 128);
-                        if (x > 0) digit |= 128;
-                        out.push(digit);
-                    } while (x > 0);
+                        let d = n % 128;
+                        n = Math.floor(n / 128);
+                        if (n > 0) d |= 128;
+                        bytes.push(d);
+                    } while (n > 0);
+                    return bytes;
+                }
+
+                encodeUtf8Str(str) {
+                    const data = utf8Enc.encode(str);
+                    const out = new Uint8Array(2 + data.length);
+                    out[0] = (data.length >> 8) & 0xff;
+                    out[1] = data.length & 0xff;
+                    out.set(data, 2);
                     return out;
                 }
 
-                encodeUtf8String(str) {
-                    const bytes = textEncoder.encode(str);
-                    const out = new Uint8Array(2 + bytes.length);
-                    out[0] = (bytes.length >> 8) & 0xff;
-                    out[1] = bytes.length & 0xff;
-                    out.set(bytes, 2);
-                    return out;
-                }
-
-                buildPacket(headerByte, payloadParts) {
-                    let totalLen = 0;
-                    for (const p of payloadParts) totalLen += p.length;
-                    const remLen = this.encodeRemainingLength(totalLen);
-                    const packet = new Uint8Array(1 + remLen.length + totalLen);
-                    packet[0] = headerByte;
-                    packet.set(remLen, 1);
-                    let offset = 1 + remLen.length;
-                    for (const p of payloadParts) {
-                        packet.set(p, offset);
+                buildPacket(header, parts) {
+                    let bodyLen = 0;
+                    for (const p of parts) bodyLen += p.length;
+                    const rem = this.encodeVarLen(bodyLen);
+                    const pkt = new Uint8Array(1 + rem.length + bodyLen);
+                    pkt[0] = header;
+                    pkt.set(rem, 1);
+                    let offset = 1 + rem.length;
+                    for (const p of parts) {
+                        pkt.set(p, offset);
                         offset += p.length;
                     }
-                    return packet;
+                    return pkt;
                 }
 
                 connect(topic) {
@@ -1531,23 +1079,28 @@
 
                 disconnect() {
                     this.connected = false;
-                    if (this.pingTimer) { clearInterval(this.pingTimer); this.pingTimer = null; }
-                    if (this.reconnectTimer) { clearTimeout(this.reconnectTimer); this.reconnectTimer = null; }
+                    if (this.pingTimer) {
+                        clearInterval(this.pingTimer);
+                        this.pingTimer = null;
+                    }
                     if (this.ws) {
-                        try { this.ws.onclose = null; this.ws.onerror = null; this.ws.close(); } catch (_) {}
+                        try {
+                            this.ws.onclose = null;
+                            this.ws.onerror = null;
+                            this.ws.close();
+                        } catch (_) {}
                         this.ws = null;
                     }
-                    this.rxBuffer = new Uint8Array(0);
+                    this.buffer = new Uint8Array(0);
                 }
 
                 tryBroker(index) {
                     if (!this.topic) return;
-                    const idx = index % this.brokers.length;
-                    const broker = this.brokers[idx];
+                    const url = this.brokers[index % this.brokers.length];
                     let settled = false;
 
                     try {
-                        const ws = new WebSocket(broker.url, ['mqtt']);
+                        const ws = new WebSocket(url, ['mqtt']);
                         ws.binaryType = 'arraybuffer';
                         this.ws = ws;
 
@@ -1555,31 +1108,38 @@
                             if (!settled) {
                                 settled = true;
                                 try { ws.close(); } catch (_) {}
-                                this.tryBroker(idx + 1);
+                                this.tryBroker(index + 1);
                             }
-                        }, 5500);
+                        }, 5000);
 
                         ws.onopen = () => {
-                            const proto = this.encodeUtf8String('MQTT');
-                            const flags = new Uint8Array([0x04, 0x02, 0x00, 0x3c]);
-                            const clientId = this.encodeUtf8String('as_' + MY_ID.slice(0, 14));
-                            ws.send(this.buildPacket(0x10, [proto, flags, clientId]));
+                            const pkt = this.buildPacket(0x10, [
+                                this.encodeUtf8Str('MQTT'),
+                                new Uint8Array([0x04, 0x02, 0x00, 0x3c]),
+                                this.encodeUtf8Str('anisync_' + MY_ID)
+                            ]);
+                            ws.send(pkt);
                         };
 
                         ws.onmessage = (ev) => {
                             const chunk = new Uint8Array(ev.data);
-                            const merged = new Uint8Array(this.rxBuffer.length + chunk.length);
-                            merged.set(this.rxBuffer, 0);
-                            merged.set(chunk, this.rxBuffer.length);
-                            this.rxBuffer = merged;
-                            this.processBuffer(() => {
+                            const merged = new Uint8Array(this.buffer.length + chunk.length);
+                            merged.set(this.buffer, 0);
+                            merged.set(chunk, this.buffer.length);
+                            this.buffer = merged;
+
+                            this.parseBuffer(() => {
                                 if (!settled) {
                                     settled = true;
                                     clearTimeout(timeout);
                                     this.connected = true;
                                     this.subscribe(this.topic);
-                                    this.startPing();
-                                    if (this.onStatus) this.onStatus('connected', broker.name);
+                                    this.pingTimer = setInterval(() => {
+                                        if (ws.readyState === WebSocket.OPEN) {
+                                            ws.send(new Uint8Array([0xc0, 0x00]));
+                                        }
+                                    }, 25000);
+                                    if (this.onStatus) this.onStatus(true);
                                 }
                             });
                         };
@@ -1588,62 +1148,52 @@
                             if (!settled) {
                                 settled = true;
                                 clearTimeout(timeout);
-                                this.tryBroker(idx + 1);
+                                this.tryBroker(index + 1);
                             }
                         };
 
                         ws.onclose = () => {
-                            const wasConnected = this.connected;
                             this.connected = false;
-                            if (this.pingTimer) { clearInterval(this.pingTimer); this.pingTimer = null; }
-                            if (wasConnected && this.topic) {
-                                if (this.onStatus) this.onStatus('reconnecting', '');
-                                this.reconnectTimer = setTimeout(() => this.tryBroker(idx + 1), 2500);
-                            }
+                            if (this.onStatus) this.onStatus(false);
                         };
                     } catch (_) {
-                        this.tryBroker(idx + 1);
+                        this.tryBroker(index + 1);
                     }
                 }
 
-                processBuffer(onConnack) {
-                    while (this.rxBuffer.length >= 2) {
-                        const header = this.rxBuffer[0];
+                parseBuffer(onConnAck) {
+                    while (this.buffer.length >= 2) {
+                        const header = this.buffer[0];
                         let multiplier = 1;
                         let remLen = 0;
                         let pos = 1;
-                        let hasFullLen = false;
+                        let complete = false;
 
-                        while (pos < this.rxBuffer.length) {
-                            const encodedByte = this.rxBuffer[pos++];
-                            remLen += (encodedByte & 127) * multiplier;
-                            if ((encodedByte & 128) === 0) {
-                                hasFullLen = true;
+                        while (pos < this.buffer.length) {
+                            const byte = this.buffer[pos++];
+                            remLen += (byte & 0x7f) * multiplier;
+                            if ((byte & 0x80) === 0) {
+                                complete = true;
                                 break;
                             }
                             multiplier *= 128;
-                            if (multiplier > 128 * 128 * 128) break;
                         }
 
-                        if (!hasFullLen || this.rxBuffer.length < pos + remLen) break;
+                        if (!complete || this.buffer.length < pos + remLen) break;
 
-                        const payload = this.rxBuffer.slice(pos, pos + remLen);
-                        this.rxBuffer = this.rxBuffer.slice(pos + remLen);
+                        const payload = this.buffer.slice(pos, pos + remLen);
+                        this.buffer = this.buffer.slice(pos + remLen);
                         const packetType = header >> 4;
 
-                        if (packetType === 2) {
-                            if (payload.length >= 2 && payload[1] === 0) {
-                                onConnack();
-                            }
-                        } else if (packetType === 3) {
-                            if (payload.length >= 2) {
-                                const topicLen = (payload[0] << 8) | payload[1];
-                                const qos = (header >> 1) & 0x03;
-                                const bodyStart = 2 + topicLen + (qos > 0 ? 2 : 0);
-                                if (bodyStart <= payload.length) {
-                                    const msgText = textDecoder.decode(payload.slice(bodyStart));
-                                    if (this.onMessage) this.onMessage(msgText);
-                                }
+                        if (packetType === 2 && payload.length >= 2 && payload[1] === 0) {
+                            onConnAck();
+                        } else if (packetType === 3 && payload.length >= 2) {
+                            const topicLen = (payload[0] << 8) | payload[1];
+                            const qos = (header >> 1) & 0x03;
+                            const start = 2 + topicLen + (qos > 0 ? 2 : 0);
+                            if (start <= payload.length && this.onMessage) {
+                                const text = utf8Dec.decode(payload.slice(start));
+                                this.onMessage(text);
                             }
                         }
                     }
@@ -1651,39 +1201,32 @@
 
                 subscribe(topic) {
                     if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
-                    const pid = this.packetId++;
-                    const pidBytes = new Uint8Array([(pid >> 8) & 0xff, pid & 0xff]);
-                    const topicBytes = this.encodeUtf8String(topic);
-                    const qosByte = new Uint8Array([0x00]);
-                    this.ws.send(this.buildPacket(0x82, [pidBytes, topicBytes, qosByte]));
+                    const id = this.packetId++;
+                    const pkt = this.buildPacket(0x82, [
+                        new Uint8Array([(id >> 8) & 0xff, id & 0xff]),
+                        this.encodeUtf8Str(topic),
+                        new Uint8Array([0x00])
+                    ]);
+                    this.ws.send(pkt);
                 }
 
                 publish(obj) {
                     if (!this.connected || !this.ws || this.ws.readyState !== WebSocket.OPEN || !this.topic) return;
-                    const topicBytes = this.encodeUtf8String(this.topic);
-                    const bodyBytes = textEncoder.encode(JSON.stringify(obj));
-                    this.ws.send(this.buildPacket(0x30, [topicBytes, bodyBytes]));
-                }
-
-                startPing() {
-                    if (this.pingTimer) clearInterval(this.pingTimer);
-                    this.pingTimer = setInterval(() => {
-                        if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-                            this.ws.send(new Uint8Array([0xc0, 0x00]));
-                        }
-                    }, 25000);
+                    const body = utf8Enc.encode(JSON.stringify(obj));
+                    const pkt = this.buildPacket(0x30, [this.encodeUtf8Str(this.topic), body]);
+                    this.ws.send(pkt);
                 }
             }
 
             const mqtt = new PureMqttClient();
 
-            /* ==================== همگام‌سازی پخش ==================== */
+            /* ==================== ارسال و دریافت پیام‌های همگام‌سازی ==================== */
             function broadcast(type, extra = {}) {
                 const payload = {
                     type,
-                    senderId: MY_ID,
-                    senderName: state.username,
-                    url: getShareableUrl(),
+                    fromId: MY_ID,
+                    fromName: state.username,
+                    videoUrl: shareableVideoUrl(),
                     time: Number.isFinite(video.currentTime) ? video.currentTime : 0,
                     paused: video.paused || !video.src,
                     rate: video.playbackRate || 1,
@@ -1694,37 +1237,20 @@
                 if (bc) {
                     try { bc.postMessage(payload); } catch (_) {}
                 }
-                if (rtcChannel && rtcChannel.readyState === 'open') {
-                    try { rtcChannel.send(JSON.stringify(payload)); } catch (_) {}
+                if (dc && dc.readyState === 'open') {
+                    try { dc.send(JSON.stringify(payload)); } catch (_) {}
                 }
             }
 
-            function handleIncomingRaw(raw) {
-                try {
-                    const msg = typeof raw === 'string' ? JSON.parse(raw) : raw;
-                    if (!msg || msg.senderId === MY_ID) return;
-                    handleRemoteMessage(msg);
-                } catch (_) {}
-            }
-
-            function ensureRemoteUrl(msgUrl, syncObj) {
-                if (msgUrl && /^https?:\/\//i.test(msgUrl) && msgUrl !== state.videoUrl) {
-                    state.pendingSync = syncObj;
-                    loadVideoSource(msgUrl, false, syncObj.time || 0);
-                    return true;
-                }
-                return false;
-            }
-
-            function runRemoteAction(fn) {
-                state.isApplyingRemote = true;
+            function withRemoteGuard(fn) {
+                state.applyingRemote = true;
                 if (state.remoteGuardTimer) clearTimeout(state.remoteGuardTimer);
                 try {
                     fn();
                 } finally {
                     state.remoteGuardTimer = setTimeout(() => {
-                        state.isApplyingRemote = false;
-                    }, 420);
+                        state.applyingRemote = false;
+                    }, 380);
                 }
             }
 
@@ -1733,284 +1259,276 @@
                 if (p && typeof p.catch === 'function') {
                     p.catch(() => {
                         video.muted = true;
-                        $('unmutePill').classList.remove('hidden');
+                        $('unmuteBtn').classList.remove('hidden');
                         video.play().catch(() => {});
                     });
                 }
             }
 
-            function applyPendingSyncIfReady() {
-                if (!state.pendingSync || !video.src) return;
-                const ps = state.pendingSync;
-                state.pendingSync = null;
-                applyExplicitSync(ps);
-            }
-
-            function applyExplicitSync(syncObj) {
+            function applyHardSync(sync) {
                 if (!video.src) return;
                 if (video.readyState < 1) {
-                    state.pendingSync = syncObj;
+                    state.pendingSync = sync;
                     return;
                 }
-
-                const isPlaying = !syncObj.paused;
-                const latencySec = (isPlaying && syncObj.sentAt)
-                    ? Math.min(3.5, Math.max(0, (Date.now() - syncObj.sentAt) / 1000))
+                const shouldPlay = !sync.paused;
+                const lag = (shouldPlay && sync.sentAt)
+                    ? Math.min(3, Math.max(0, (Date.now() - sync.sentAt) / 1000))
                     : 0;
-                const targetTime = Math.max(0, (typeof syncObj.time === 'number' ? syncObj.time : 0) + latencySec);
+                const target = Math.max(0, (sync.time || 0) + lag);
 
-                runRemoteAction(() => {
-                    if (Number.isFinite(targetTime) && Math.abs((video.currentTime || 0) - targetTime) > 1.2) {
-                        if (!Number.isFinite(video.duration) || targetTime < video.duration) {
-                            video.currentTime = targetTime;
+                withRemoteGuard(() => {
+                    if (Math.abs((video.currentTime || 0) - target) > 1.2) {
+                        if (!Number.isFinite(video.duration) || target < video.duration) {
+                            video.currentTime = target;
                         }
                     }
-                    if (syncObj.rate) {
-                        video.playbackRate = syncObj.rate;
-                        $('speedSelect').value = String(syncObj.rate);
+                    if (sync.rate) {
+                        video.playbackRate = sync.rate;
+                        $('speedSelect').value = String(sync.rate);
                     }
-                    if (isPlaying) {
-                        state.userPausedIntentionally = false;
+                    if (shouldPlay) {
+                        state.userPaused = false;
                         safePlay();
                     } else {
-                        state.userPausedIntentionally = true;
+                        state.userPaused = true;
                         if (!video.paused) video.pause();
                     }
                 });
             }
 
-            function applyDriftSync(targetTime, targetRate) {
+            /* الگوریتم ضدبافر و همگام‌سازی نرم */
+            function applySoftSync(targetTime, baseRate) {
                 if (!video.src || !Number.isFinite(targetTime)) return;
                 if (video.readyState < 3 || state.isDraggingSeek) return;
 
                 const drift = targetTime - video.currentTime;
                 const absDrift = Math.abs(drift);
+                if (absDrift < 2.5) return;
 
-                runRemoteAction(() => {
+                withRemoteGuard(() => {
                     if (absDrift > 6.0) {
                         if (!Number.isFinite(video.duration) || targetTime < video.duration) {
                             video.currentTime = targetTime;
                         }
-                        video.playbackRate = targetRate || 1;
-                    } else if (absDrift >= 2.5) {
-                        const base = targetRate || 1;
-                        video.playbackRate = drift > 0 ? Math.min(base * 1.06, 2) : Math.max(base * 0.94, 0.5);
+                        video.playbackRate = baseRate || 1;
+                    } else {
+                        const r = baseRate || 1;
+                        video.playbackRate = drift > 0
+                            ? Math.min(r * 1.06, 2)
+                            : Math.max(r * 0.94, 0.5);
                         if (state.softSyncTimer) clearTimeout(state.softSyncTimer);
                         state.softSyncTimer = setTimeout(() => {
-                            video.playbackRate = base;
-                        }, 3600);
-                    } else if (Math.abs(video.playbackRate - (targetRate || 1)) > 0.01) {
-                        video.playbackRate = targetRate || 1;
+                            video.playbackRate = r;
+                        }, 3500);
                     }
                 });
             }
 
-            function handleRemoteMessage(msg) {
-                if (msg.senderName) {
-                    state.peerName = msg.senderName;
-                    state.peerLastSeen = Date.now();
-                    state.peerReplied = true;
+            function handleRemote(raw) {
+                let msg;
+                try {
+                    msg = typeof raw === 'string' ? JSON.parse(raw) : raw;
+                } catch (_) {
+                    return;
                 }
+                if (!msg || msg.fromId === MY_ID) return;
 
-                switch (msg.type) {
-                    case 'HELLO':
-                    case 'REQUEST_STATE':
-                        if (msg.type === 'HELLO') {
-                            addChatMessage('سیستم', `${msg.senderName || 'دوستتان'} وارد اتاق شد.`, true);
-                            showToast(`${msg.senderName || 'دوستتان'} آنلاین شد!`, 'success');
-                        }
-                        broadcast('STATE_SYNC', {
-                            playlist: state.playlist,
-                            chat: state.chat.slice(-20)
-                        });
-                        updatePresenceUI();
-                        break;
+                if (msg.fromName) {
+                    state.peerName = msg.fromName;
+                    state.peerLastSeen = Date.now();
+                }
+                updateStatusUI();
 
-                    case 'STATE_SYNC': {
-                        if (Array.isArray(msg.playlist) && msg.playlist.length > 0 && state.playlist.length === 0) {
-                            state.playlist = msg.playlist;
-                            renderPlaylist();
-                        }
-                        const syncObj = {
-                            time: msg.time || 0,
-                            paused: Boolean(msg.paused),
-                            rate: msg.rate || 1,
-                            sentAt: msg.sentAt || Date.now()
-                        };
-                        if (!ensureRemoteUrl(msg.url, syncObj) && video.src) {
-                            applyExplicitSync(syncObj);
-                        }
-                        updatePresenceUI();
-                        break;
+                if (msg.type === 'HELLO' || msg.type === 'REQUEST_STATE') {
+                    if (msg.type === 'HELLO') {
+                        addChatMessage('سیستم', `${msg.fromName || 'دوست'} به اتاق پیوست.`, true);
                     }
-
-                    case 'HEARTBEAT': {
-                        const syncObj = {
-                            time: msg.time || 0,
-                            paused: Boolean(msg.paused),
-                            rate: msg.rate || 1,
-                            sentAt: msg.sentAt || Date.now()
-                        };
-                        if (!ensureRemoteUrl(msg.url, syncObj) && video.src && !syncObj.paused && !video.paused) {
-                            applyDriftSync(syncObj.time, syncObj.rate);
-                        }
-                        updatePresenceUI();
-                        break;
+                    broadcast('STATE', {
+                        playlist: state.playlist,
+                        chat: state.chat.slice(-25)
+                    });
+                } else if (msg.type === 'STATE') {
+                    if (Array.isArray(msg.playlist) && msg.playlist.length > 0 && state.playlist.length === 0) {
+                        state.playlist = msg.playlist;
+                        renderPlaylist();
                     }
-
-                    case 'LOAD': {
-                        if (msg.url) {
-                            const syncObj = {
-                                time: msg.time || 0,
-                                paused: Boolean(msg.paused),
-                                rate: msg.rate || 1,
-                                sentAt: msg.sentAt || Date.now()
-                            };
-                            state.pendingSync = syncObj;
-                            loadVideoSource(msg.url, false, syncObj.time);
-                            addChatMessage('سیستم', `${msg.senderName} ویدیو جدیدی بارگذاری کرد.`, true);
-                            showToast(`${msg.senderName} ویدیو جدیدی گذاشت.`, 'info');
-                        }
-                        break;
+                    if (Array.isArray(msg.chat) && msg.chat.length > 0 && state.chat.length === 0) {
+                        msg.chat.forEach((c) => addChatMessage(c.who, c.text, false, false, false));
                     }
-
-                    case 'PLAY':
-                    case 'PAUSE':
-                    case 'SEEK': {
-                        const syncObj = {
-                            time: msg.time || 0,
-                            paused: msg.type === 'PAUSE' ? true : (msg.type === 'PLAY' ? false : Boolean(msg.paused)),
-                            rate: msg.rate || 1,
-                            sentAt: msg.sentAt || Date.now()
-                        };
-                        if (msg.type === 'PLAY') state.userPausedIntentionally = false;
-                        if (msg.type === 'PAUSE') state.userPausedIntentionally = true;
-                        if (!ensureRemoteUrl(msg.url, syncObj) && video.src) {
-                            applyExplicitSync(syncObj);
-                        }
-                        break;
+                    const sync = {
+                        time: msg.time || 0,
+                        paused: !!msg.paused,
+                        rate: msg.rate || 1,
+                        sentAt: msg.sentAt
+                    };
+                    if (msg.videoUrl && msg.videoUrl !== state.videoUrl) {
+                        state.pendingSync = sync;
+                        loadVideo(msg.videoUrl, false, sync.time);
+                    } else if (msg.videoUrl) {
+                        applyHardSync(sync);
                     }
-
-                    case 'RATE':
-                        runRemoteAction(() => {
-                            video.playbackRate = msg.rate || 1;
-                            $('speedSelect').value = String(msg.rate || 1);
-                        });
-                        break;
-
-                    case 'PEER_BUFFERING':
-                        if (state.pauseOnPeerBuffer && !video.paused) {
-                            runRemoteAction(() => video.pause());
-                            showToast(`${msg.senderName} در حال بافر است`, 'warning');
-                        }
-                        break;
-
-                    case 'SUBTITLE':
-                        if (msg.vttText) {
-                            applySubtitleVtt(msg.vttText);
-                            showToast(`زیرنویس از ${msg.senderName} دریافت شد.`, 'success');
-                        }
-                        break;
-
-                    case 'CHAT':
-                        if (msg.text) addChatMessage(msg.senderName || 'دوست', msg.text, false, false);
-                        break;
-
-                    case 'EMOJI':
-                        if (msg.emoji) spawnFloatingEmoji(msg.emoji);
-                        break;
-
-                    case 'PLAYLIST_UPDATE':
-                        if (Array.isArray(msg.playlist)) {
-                            state.playlist = msg.playlist;
-                            renderPlaylist();
-                            saveState();
-                        }
-                        break;
+                } else if (msg.type === 'HEARTBEAT') {
+                    if (!msg.paused && !video.paused && msg.videoUrl === state.videoUrl) {
+                        applySoftSync(msg.time || 0, msg.rate || 1);
+                    }
+                } else if (msg.type === 'LOAD' && msg.videoUrl) {
+                    const sync = {
+                        time: msg.time || 0,
+                        paused: !!msg.paused,
+                        rate: msg.rate || 1,
+                        sentAt: msg.sentAt
+                    };
+                    state.pendingSync = sync;
+                    loadVideo(msg.videoUrl, false, sync.time);
+                } else if (msg.type === 'PLAY' || msg.type === 'PAUSE' || msg.type === 'SEEK') {
+                    const sync = {
+                        time: msg.time || 0,
+                        paused: msg.type === 'PAUSE' ? true : (msg.type === 'PLAY' ? false : !!msg.paused),
+                        rate: msg.rate || 1,
+                        sentAt: msg.sentAt
+                    };
+                    if (msg.type === 'PLAY') state.userPaused = false;
+                    if (msg.type === 'PAUSE') state.userPaused = true;
+                    if (msg.videoUrl && msg.videoUrl !== state.videoUrl) {
+                        state.pendingSync = sync;
+                        loadVideo(msg.videoUrl, false, sync.time);
+                    } else {
+                        applyHardSync(sync);
+                    }
+                } else if (msg.type === 'RATE') {
+                    withRemoteGuard(() => {
+                        const r = msg.rate || 1;
+                        video.playbackRate = r;
+                        $('speedSelect').value = String(r);
+                    });
+                } else if (msg.type === 'CHAT' && msg.text) {
+                    addChatMessage(msg.fromName || 'دوست', msg.text, false, false, true);
+                } else if (msg.type === 'EMOJI' && msg.emoji) {
+                    spawnEmoji(msg.emoji);
+                } else if (msg.type === 'SUB' && msg.vtt) {
+                    applySubtitleVtt(msg.vtt);
+                } else if (msg.type === 'PLAYLIST' && Array.isArray(msg.playlist)) {
+                    state.playlist = msg.playlist;
+                    renderPlaylist();
+                    saveState();
                 }
             }
 
-            /* ==================== مدیریت اتاق ==================== */
+            /* ==================== مدیریت ویدیو و زیرنویس ==================== */
+            function loadVideo(url, announce, initialTime = 0) {
+                if (!url) return;
+                state.videoUrl = url;
+                if (!url.startsWith('blob:')) $('videoUrlInput').value = url;
+
+                $('codecWarn').classList.add('hidden');
+                $('bufferBadge').classList.add('hidden');
+                $('unmuteBtn').classList.add('hidden');
+
+                video.removeAttribute('crossorigin');
+                video.src = url;
+                video.load();
+
+                if (initialTime > 0 && !state.pendingSync) {
+                    const restoreOnce = () => {
+                        if (Number.isFinite(video.duration) && initialTime < video.duration) {
+                            video.currentTime = initialTime;
+                        }
+                        video.removeEventListener('loadedmetadata', restoreOnce);
+                    };
+                    video.addEventListener('loadedmetadata', restoreOnce);
+                }
+
+                saveState();
+                if (announce && !url.startsWith('blob:')) {
+                    broadcast('LOAD', { videoUrl: url, time: initialTime, paused: true });
+                }
+            }
+
+            function applySubtitleVtt(vttContent) {
+                video.querySelectorAll('track').forEach((t) => t.remove());
+                const track = document.createElement('track');
+                track.kind = 'subtitles';
+                track.label = 'فارسی';
+                track.srclang = 'fa';
+                track.default = true;
+                track.src = URL.createObjectURL(new Blob([vttContent], { type: 'text/vtt;charset=utf-8' }));
+                video.appendChild(track);
+                if (video.textTracks && video.textTracks[0]) {
+                    video.textTracks[0].mode = 'showing';
+                }
+            }
+
+            $('subFileInput').addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    let text = new TextDecoder('utf-8').decode(reader.result);
+                    if (text.includes('\uFFFD')) {
+                        try {
+                            text = new TextDecoder('windows-1256').decode(reader.result);
+                        } catch (_) {}
+                    }
+                    const vtt = file.name.toLowerCase().endsWith('.vtt')
+                        ? text
+                        : 'WEBVTT\n\n' + text.replace(/\r+/g, '').replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2');
+                    applySubtitleVtt(vtt);
+                    broadcast('SUB', { vtt });
+                    showToast('زیرنویس با موفقیت بارگذاری شد.', 'ok');
+                };
+                reader.readAsArrayBuffer(file);
+                e.target.value = '';
+            });
+
+            /* ==================== اتاق و وضعیت ==================== */
             function joinRoom(code, fromUrl = false) {
                 const clean = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
                 if (clean.length < 3) {
-                    showToast('کد اتاق باید حداقل ۳ کاراکتر باشد.', 'error');
+                    showToast('کد اتاق باید حداقل ۳ کاراکتر باشد.', 'err');
                     return;
                 }
-
                 state.roomCode = clean;
                 state.peerName = '';
                 state.peerLastSeen = 0;
-                state.peerReplied = false;
                 saveState();
+                updateStatusUI();
 
-                if (bc) { try { bc.close(); } catch (_) {} }
+                if (bc) {
+                    try { bc.close(); } catch (_) {}
+                }
                 if (typeof BroadcastChannel !== 'undefined') {
-                    bc = new BroadcastChannel('anisync_hyperos_v8_' + clean);
-                    bc.onmessage = (ev) => handleIncomingRaw(ev.data);
+                    bc = new BroadcastChannel('anisync_clean_v1_' + clean);
+                    bc.onmessage = (ev) => handleRemote(ev.data);
                 }
 
-                mqtt.onMessage = (raw) => handleIncomingRaw(raw);
-                mqtt.onStatus = (status, brokerName) => {
-                    state.connectedBroker = status === 'connected' ? brokerName : '';
-                    updatePresenceUI();
-                    if (status === 'connected') {
+                mqtt.onMessage = handleRemote;
+                mqtt.onStatus = (connected) => {
+                    updateStatusUI();
+                    if (connected) {
                         broadcast('HELLO');
                         broadcast('REQUEST_STATE');
-                        setTimeout(() => {
-                            if (!state.peerReplied && state.roomCode === clean) {
-                                broadcast('REQUEST_STATE');
-                            }
-                        }, 1600);
                     }
                 };
-                mqtt.connect('anisync_hyperos_v8/' + clean);
+                mqtt.connect('anisync_clean_v1/' + clean);
 
                 setTimeout(() => {
                     broadcast('HELLO');
                     broadcast('REQUEST_STATE');
                 }, 300);
 
-                updatePresenceUI();
-                showToast(fromUrl ? `به‌صورت خودکار وارد اتاق ${clean} شدید!` : `وارد اتاق ${clean} شدید.`, 'success');
+                showToast(fromUrl ? `به‌طور خودکار وارد اتاق ${clean} شدید.` : `اتاق ${clean} فعال شد.`, 'ok');
             }
 
-            function updatePresenceUI() {
+            function updateStatusUI() {
+                const isOnline = (Date.now() - state.peerLastSeen < 22000) || (dc && dc.readyState === 'open');
                 const dot = $('statusDot');
-                const txt = $('islandStatusText');
-                const codeEl = $('islandRoomCode');
-                const tileBtn = $('tileRoomBtn');
-                const tileSub = $('tileRoomSub');
-                const modalCode = $('modalRoomCode');
-
-                const peerOnline = (Date.now() - state.peerLastSeen < 22000) || (rtcChannel && rtcChannel.readyState === 'open');
-                const inRoom = Boolean(state.roomCode);
-
-                dot.className = 'status-dot' + (peerOnline ? ' online' : (inRoom ? ' waiting' : ''));
-                modalCode.textContent = inRoom ? state.roomCode : '-----';
-
-                if (inRoom) {
-                    codeEl.textContent = state.roomCode;
-                    codeEl.classList.remove('hidden');
-                    tileBtn.classList.add('active-blue');
-                    if (peerOnline) {
-                        txt.textContent = `${state.peerName || 'دوست'} آنلاین است`;
-                        tileSub.textContent = `متصل (${state.roomCode})`;
-                    } else {
-                        txt.textContent = state.connectedBroker ? 'در انتظار دوست...' : 'در حال اتصال...';
-                        tileSub.textContent = `اتاق ${state.roomCode}`;
-                    }
-                } else if (peerOnline) {
-                    codeEl.classList.add('hidden');
-                    tileBtn.classList.add('active-blue');
-                    txt.textContent = 'اتصال مستقیم فعال';
-                    tileSub.textContent = 'متصل (WebRTC)';
-                } else {
-                    codeEl.classList.add('hidden');
-                    tileBtn.classList.remove('active-blue');
-                    txt.textContent = 'آفلاین — ورود به اتاق';
-                    tileSub.textContent = 'آفلاین';
-                }
+                dot.className = 'status-dot' + (isOnline ? ' online' : (state.roomCode ? ' waiting' : ''));
+                $('roomCodeBadge').textContent = state.roomCode || '-----';
+                $('modalRoomCode').textContent = state.roomCode || '-----';
+                $('statusText').textContent = isOnline
+                    ? `${state.peerName || 'دوست'} آنلاین`
+                    : (state.roomCode ? 'در انتظار دوست' : 'آفلاین');
             }
 
             /* ==================== اتصال دستی WebRTC (AS1:) ==================== */
@@ -2019,41 +1537,42 @@
             }
 
             function decodeSignal(raw) {
-                const cleaned = String(raw || '').replace(/\s+/g, '');
-                const idx = cleaned.indexOf('AS1:');
-                if (idx === -1) throw new Error('فرمت کد نامعتبر است');
-                const b64 = cleaned.slice(idx + 4);
-                return JSON.parse(decodeURIComponent(escape(atob(b64))));
+                const compact = String(raw || '').replace(/\s+/g, '');
+                const idx = compact.indexOf('AS1:');
+                if (idx === -1) throw new Error('کد باید با AS1: شروع شود.');
+                return JSON.parse(decodeURIComponent(escape(atob(compact.slice(idx + 4)))));
             }
 
-            function setupRtcPeer() {
-                if (rtcPeer) { try { rtcPeer.close(); } catch (_) {} }
-                rtcPeer = new RTCPeerConnection({
+            function createPeerConnection() {
+                if (pc) {
+                    try { pc.close(); } catch (_) {}
+                }
+                pc = new RTCPeerConnection({
                     iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
                 });
-                rtcPeer.ondatachannel = (ev) => bindRtcChannel(ev.channel);
-                return rtcPeer;
+                pc.ondatachannel = (ev) => bindDataChannel(ev.channel);
+                return pc;
             }
 
-            function bindRtcChannel(ch) {
-                rtcChannel = ch;
-                ch.onopen = () => {
+            function bindDataChannel(channel) {
+                dc = channel;
+                channel.onopen = () => {
                     state.peerLastSeen = Date.now();
-                    updatePresenceUI();
+                    updateStatusUI();
                     broadcast('HELLO');
                     broadcast('REQUEST_STATE');
-                    showToast('اتصال مستقیم بدون سرور برقرار شد!', 'success');
+                    showToast('اتصال مستقیم WebRTC برقرار شد.', 'ok');
                 };
-                ch.onmessage = (ev) => handleIncomingRaw(ev.data);
-                ch.onclose = () => updatePresenceUI();
+                channel.onmessage = (ev) => handleRemote(ev.data);
+                channel.onclose = updateStatusUI;
             }
 
-            function waitIceComplete(pc) {
+            function waitIceComplete(peer) {
                 return new Promise((resolve) => {
-                    if (pc.iceGatheringState === 'complete') return resolve();
+                    if (peer.iceGatheringState === 'complete') return resolve();
                     const timer = setTimeout(resolve, 2500);
-                    pc.onicegatheringstatechange = () => {
-                        if (pc.iceGatheringState === 'complete') {
+                    peer.onicegatheringstatechange = () => {
+                        if (peer.iceGatheringState === 'complete') {
                             clearTimeout(timer);
                             resolve();
                         }
@@ -2061,179 +1580,103 @@
                 });
             }
 
-            $('rtcCreateOfferBtn').addEventListener('click', async () => {
+            $('makeOfferBtn').addEventListener('click', async () => {
                 try {
-                    const pc = setupRtcPeer();
-                    bindRtcChannel(pc.createDataChannel('anisync'));
-                    const offer = await pc.createOffer();
-                    await pc.setLocalDescription(offer);
-                    await waitIceComplete(pc);
-                    $('rtcOfferOut').value = encodeSignal(pc.localDescription);
-                    showToast('کد دعوت ساخته شد.', 'success');
+                    const peer = createPeerConnection();
+                    bindDataChannel(peer.createDataChannel('anisync'));
+                    await peer.setLocalDescription(await peer.createOffer());
+                    await waitIceComplete(peer);
+                    $('offerOutput').value = encodeSignal(peer.localDescription);
+                    showToast('کد دعوت (Offer) ساخته شد.', 'ok');
                 } catch (_) {
-                    showToast('خطا در ساخت کد دعوت.', 'error');
+                    showToast('خطا در ساخت کد دعوت.', 'err');
                 }
             });
 
-            $('rtcCopyOfferBtn').addEventListener('click', () => {
-                if (copyText($('rtcOfferOut').value)) showToast('کد دعوت کپی شد.', 'success');
+            $('copyOfferBtn').addEventListener('click', () => {
+                if (copyText($('offerOutput').value)) showToast('کد دعوت کپی شد.', 'ok');
             });
 
-            $('rtcAcceptOfferBtn').addEventListener('click', async () => {
+            $('makeAnswerBtn').addEventListener('click', async () => {
                 try {
-                    const offer = decodeSignal($('rtcRemoteOfferIn').value);
-                    if (offer.type !== 'offer') throw new Error();
-                    const pc = setupRtcPeer();
-                    await pc.setRemoteDescription(new RTCSessionDescription(offer));
-                    const answer = await pc.createAnswer();
-                    await pc.setLocalDescription(answer);
-                    await waitIceComplete(pc);
-                    $('rtcAnswerOut').value = encodeSignal(pc.localDescription);
-                    showToast('کد پاسخ ساخته شد.', 'success');
-                } catch (_) {
-                    showToast('کد دعوت نامعتبر است.', 'error');
-                }
-            });
-
-            $('rtcCopyAnswerBtn').addEventListener('click', () => {
-                if (copyText($('rtcAnswerOut').value)) showToast('کد پاسخ کپی شد.', 'success');
-            });
-
-            $('rtcCompleteBtn').addEventListener('click', async () => {
-                try {
-                    if (!rtcPeer) throw new Error();
-                    const answer = decodeSignal($('rtcRemoteAnswerIn').value);
-                    if (answer.type !== 'answer') throw new Error();
-                    await rtcPeer.setRemoteDescription(new RTCSessionDescription(answer));
-                    showToast('در حال برقراری اتصال مستقیم...', 'info');
-                } catch (_) {
-                    showToast('کد پاسخ نامعتبر است.', 'error');
-                }
-            });
-
-            /* ==================== ویدیو، زیرنویس و کنترلر ==================== */
-            function loadVideoSource(url, broadcastToPeer = true, startTime = 0) {
-                if (!url) return;
-                state.videoUrl = url;
-                if (!url.startsWith('blob:')) {
-                    $('videoUrlInput').value = url;
-                }
-                $('codecBanner').classList.add('hidden');
-                $('bufferingPill').classList.add('hidden');
-                $('unmutePill').classList.add('hidden');
-
-                video.src = url;
-                video.load();
-
-                if (startTime > 0 && !state.pendingSync) {
-                    const onMeta = () => {
-                        if (Number.isFinite(video.duration) && startTime < video.duration) {
-                            video.currentTime = startTime;
-                        }
-                        video.removeEventListener('loadedmetadata', onMeta);
-                    };
-                    video.addEventListener('loadedmetadata', onMeta);
-                }
-
-                saveState();
-                if (broadcastToPeer && !url.startsWith('blob:')) {
-                    broadcast('LOAD', { url, time: startTime, paused: true });
-                }
-            }
-
-            function srtToVtt(text) {
-                const normalized = text.replace(/\r+/g, '').trim();
-                const converted = normalized.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2');
-                return 'WEBVTT\n\n' + converted;
-            }
-
-            function applySubtitleVtt(vttText) {
-                video.querySelectorAll('track').forEach((t) => t.remove());
-                const blob = new Blob([vttText], { type: 'text/vtt;charset=utf-8' });
-                const track = document.createElement('track');
-                track.kind = 'subtitles';
-                track.label = 'فارسی';
-                track.srclang = 'fa';
-                track.default = true;
-                track.src = URL.createObjectURL(blob);
-                video.appendChild(track);
-                if (video.textTracks && video.textTracks[0]) {
-                    video.textTracks[0].mode = 'showing';
-                }
-            }
-
-            $('subtitleFileInput').addEventListener('change', (ev) => {
-                const file = ev.target.files && ev.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = () => {
-                    const buf = reader.result;
-                    let text = new TextDecoder('utf-8').decode(buf);
-                    if (text.includes('\uFFFD')) {
-                        try {
-                            text = new TextDecoder('windows-1256').decode(buf);
-                        } catch (_) {}
+                    const offer = decodeSignal($('offerInput').value);
+                    if (offer.type !== 'offer') {
+                        showToast('این کد پاسخ است، نه کد دعوت (Offer).', 'err');
+                        return;
                     }
-                    const vtt = file.name.toLowerCase().endsWith('.vtt') ? text : srtToVtt(text);
-                    applySubtitleVtt(vtt);
-                    broadcast('SUBTITLE', { vttText: vtt });
-                    showToast('زیرنویس بارگذاری شد.', 'success');
-                };
-                reader.readAsArrayBuffer(file);
-                ev.target.value = '';
+                    const peer = createPeerConnection();
+                    await peer.setRemoteDescription(new RTCSessionDescription(offer));
+                    await peer.setLocalDescription(await peer.createAnswer());
+                    await waitIceComplete(peer);
+                    $('answerOutput').value = encodeSignal(peer.localDescription);
+                    showToast('کد پاسخ (Answer) ساخته شد.', 'ok');
+                } catch (err) {
+                    showToast(err.message || 'کد دعوت نامعتبر است.', 'err');
+                }
             });
 
-            function updatePlayButton() {
-                $('playPauseBtn').textContent = video.paused ? '▶ پخش' : '⏸ توقف';
-            }
+            $('copyAnswerBtn').addEventListener('click', () => {
+                if (copyText($('answerOutput').value)) showToast('کد پاسخ کپی شد.', 'ok');
+            });
 
-            function updateSeekVisual() {
+            $('completeRtcBtn').addEventListener('click', async () => {
+                try {
+                    if (!pc) {
+                        showToast('ابتدا باید دکمه «ساخت کد دعوت» را بزنید.', 'err');
+                        return;
+                    }
+                    const answer = decodeSignal($('answerInput').value);
+                    if (answer.type !== 'answer') {
+                        showToast('این کد دعوت است، لطفاً کد پاسخ (Answer) دوستتان را بگذارید.', 'err');
+                        return;
+                    }
+                    await pc.setRemoteDescription(new RTCSessionDescription(answer));
+                    showToast('در حال تکمیل اتصال مستقیم...', 'warn');
+                } catch (err) {
+                    showToast(err.message || 'کد پاسخ نامعتبر است.', 'err');
+                }
+            });
+
+            /* ==================== رویدادهای پلیر و نوار زمان ==================== */
+            function updateSeekUI() {
                 if (state.isDraggingSeek) return;
                 const cur = Number.isFinite(video.currentTime) ? video.currentTime : 0;
-                const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
-                $('currentTimeLabel').textContent = formatTime(cur);
-                $('durationLabel').textContent = formatTime(dur);
-                const pct = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
-                seekSlider.value = pct;
-                seekFill.style.width = pct + '%';
+                const dur = (Number.isFinite(video.duration) && video.duration > 0) ? video.duration : 0;
+                $('curTimeLabel').textContent = formatTime(cur);
+                $('durTimeLabel').textContent = formatTime(dur);
+                seekBar.value = dur > 0 ? (cur / dur) * 100 : 0;
             }
 
-            video.addEventListener('timeupdate', updateSeekVisual);
+            video.addEventListener('timeupdate', updateSeekUI);
             video.addEventListener('loadedmetadata', () => {
-                updateSeekVisual();
-                applyPendingSyncIfReady();
-            });
-            video.addEventListener('canplay', () => {
-                if (state.bufferBadgeTimer) { clearTimeout(state.bufferBadgeTimer); state.bufferBadgeTimer = null; }
-                $('bufferingPill').classList.add('hidden');
-                applyPendingSyncIfReady();
+                updateSeekUI();
+                if (state.pendingSync) {
+                    const sync = state.pendingSync;
+                    state.pendingSync = null;
+                    applyHardSync(sync);
+                }
             });
 
             video.addEventListener('play', () => {
-                updatePlayButton();
-                requestWakeLock();
-                if (!state.isApplyingRemote) {
-                    state.userPausedIntentionally = false;
+                $('playPauseBtn').textContent = '⏸ توقف';
+                if (!state.applyingRemote) {
+                    state.userPaused = false;
                     broadcast('PLAY', { paused: false });
                 }
                 if (state.codecCheckTimer) clearTimeout(state.codecCheckTimer);
                 state.codecCheckTimer = setTimeout(() => {
                     if (!video.paused && video.currentTime > 1 && video.videoWidth === 0) {
-                        $('codecBanner').classList.remove('hidden');
+                        $('codecWarn').classList.remove('hidden');
                     }
-                }, 2600);
+                }, 2500);
             });
 
             video.addEventListener('pause', () => {
-                updatePlayButton();
-                releaseWakeLock();
-                if (state.isApplyingRemote || video.ended) return;
-
-                if (state.meetMode && !state.userPausedIntentionally) {
+                $('playPauseBtn').textContent = '▶ پخش';
+                if (state.applyingRemote || video.ended) return;
+                if (state.meetAntiPause && !state.userPaused) {
                     setTimeout(() => {
-                        if (video.paused && !state.userPausedIntentionally && !video.ended) {
-                            safePlay();
-                        }
+                        if (video.paused && !state.userPaused && !video.ended) safePlay();
                     }, 350);
                     return;
                 }
@@ -2241,63 +1684,63 @@
             });
 
             video.addEventListener('waiting', () => {
-                if (state.bufferBadgeTimer) clearTimeout(state.bufferBadgeTimer);
-                state.bufferBadgeTimer = setTimeout(() => {
+                if (state.bufferTimer) clearTimeout(state.bufferTimer);
+                state.bufferTimer = setTimeout(() => {
                     if (video.readyState < 3 && !video.paused) {
-                        $('bufferingPill').classList.remove('hidden');
-                        broadcast('PEER_BUFFERING');
+                        $('bufferBadge').classList.remove('hidden');
                     }
-                }, 2500);
+                }, 2200);
             });
 
             video.addEventListener('playing', () => {
-                if (state.bufferBadgeTimer) { clearTimeout(state.bufferBadgeTimer); state.bufferBadgeTimer = null; }
-                $('bufferingPill').classList.add('hidden');
+                if (state.bufferTimer) {
+                    clearTimeout(state.bufferTimer);
+                    state.bufferTimer = null;
+                }
+                $('bufferBadge').classList.add('hidden');
             });
 
-            const startDrag = () => { state.isDraggingSeek = true; };
-            const onDragInput = () => {
-                const pct = Number(seekSlider.value);
-                seekFill.style.width = pct + '%';
+            seekBar.addEventListener('pointerdown', () => { state.isDraggingSeek = true; });
+            seekBar.addEventListener('touchstart', () => { state.isDraggingSeek = true; }, { passive: true });
+            seekBar.addEventListener('input', () => {
                 if (Number.isFinite(video.duration) && video.duration > 0) {
-                    $('currentTimeLabel').textContent = formatTime((pct / 100) * video.duration);
+                    const preview = (Number(seekBar.value) / 100) * video.duration;
+                    $('curTimeLabel').textContent = formatTime(preview);
                 }
-            };
-            const endDrag = () => {
+            });
+
+            function commitSeek() {
                 if (!state.isDraggingSeek) return;
                 state.isDraggingSeek = false;
                 if (Number.isFinite(video.duration) && video.duration > 0) {
-                    const target = (Number(seekSlider.value) / 100) * video.duration;
+                    const target = (Number(seekBar.value) / 100) * video.duration;
                     video.currentTime = target;
                     broadcast('SEEK', { time: target, paused: video.paused });
                 }
-            };
+            }
 
-            seekSlider.addEventListener('pointerdown', startDrag);
-            seekSlider.addEventListener('touchstart', startDrag, { passive: true });
-            seekSlider.addEventListener('input', onDragInput);
-            seekSlider.addEventListener('pointerup', endDrag);
-            seekSlider.addEventListener('touchend', endDrag);
-            seekSlider.addEventListener('change', endDrag);
+            seekBar.addEventListener('pointerup', commitSeek);
+            seekBar.addEventListener('touchend', commitSeek);
+            seekBar.addEventListener('change', commitSeek);
 
             $('playPauseBtn').addEventListener('click', () => {
                 if (!video.src) {
-                    showToast('ابتدا لینک یا فایل ویدیو را بارگذاری کنید.', 'warning');
+                    showToast('ابتدا یک لینک ویدیو یا فایل محلی انتخاب کنید.', 'warn');
                     return;
                 }
                 if (video.paused) {
-                    state.userPausedIntentionally = false;
+                    state.userPaused = false;
                     safePlay();
                 } else {
-                    state.userPausedIntentionally = true;
+                    state.userPaused = true;
                     video.pause();
                 }
             });
 
-            function jumpBy(delta) {
+            function jumpBy(seconds) {
                 if (!video.src) return;
-                const dur = Number.isFinite(video.duration) ? video.duration : Infinity;
-                const target = Math.max(0, Math.min(dur, (video.currentTime || 0) + delta));
+                const maxDur = Number.isFinite(video.duration) ? video.duration : Infinity;
+                const target = Math.max(0, Math.min(maxDur, (video.currentTime || 0) + seconds));
                 video.currentTime = target;
                 broadcast('SEEK', { time: target, paused: video.paused });
             }
@@ -2306,32 +1749,42 @@
             $('fwd10Btn').addEventListener('click', () => jumpBy(10));
             $('skipIntroBtn').addEventListener('click', () => {
                 jumpBy(85);
-                showToast('تیتراژ رد شد (+۸۵ ثانیه)', 'info');
+                showToast('۸۵ ثانیه جلو رفتید (تیتراژ).', 'ok');
             });
 
-            $('forceSyncBtn').addEventListener('click', () => {
-                if (video.src) {
-                    broadcast('STATE_SYNC', { playlist: state.playlist });
-                    showToast('وضعیت ویدیو ارسال شد!', 'success');
-                } else {
-                    broadcast('REQUEST_STATE');
-                    showToast('درخواست وضعیت ارسال شد.', 'info');
-                }
+            $('syncNowBtn').addEventListener('click', () => {
+                broadcast('STATE', { playlist: state.playlist });
+                showToast('وضعیت پخش برای دوستتان ارسال شد.', 'ok');
             });
 
-            $('speedSelect').addEventListener('change', (ev) => {
-                const rate = Number(ev.target.value) || 1;
+            $('speedSelect').addEventListener('change', (e) => {
+                const rate = Number(e.target.value) || 1;
                 video.playbackRate = rate;
                 broadcast('RATE', { rate });
             });
 
-            $('unmutePill').addEventListener('click', () => {
+            $('unmuteBtn').addEventListener('click', () => {
                 video.muted = false;
-                $('unmutePill').classList.add('hidden');
+                $('unmuteBtn').classList.add('hidden');
             });
 
-            $('dismissCodecBtn').addEventListener('click', () => {
-                $('codecBanner').classList.add('hidden');
+            $('closeCodecWarnBtn').addEventListener('click', () => {
+                $('codecWarn').classList.add('hidden');
+            });
+
+            $('nativeCtrlBtn').addEventListener('click', () => {
+                state.nativeControls = !state.nativeControls;
+                video.controls = state.nativeControls;
+                $('nativeCtrlBtn').classList.toggle('btn-accent', state.nativeControls);
+            });
+
+            $('pipBtn').addEventListener('click', async () => {
+                try {
+                    if (document.pictureInPictureElement) await document.exitPictureInPicture();
+                    else await video.requestPictureInPicture();
+                } catch (_) {
+                    showToast('تصویر در تصویر (PiP) در این مرورگر در دسترس نیست.', 'warn');
+                }
             });
 
             $('fullscreenBtn').addEventListener('click', () => {
@@ -2343,161 +1796,100 @@
                 }
             });
 
-            /* ==================== مرکز کنترل HyperOS ==================== */
-            function toggleControlCenter(force) {
-                const drawer = $('ccDrawer');
-                const backdrop = $('ccBackdrop');
-                const btn = $('ccToggleBtn');
-                const open = typeof force === 'boolean' ? force : !drawer.classList.contains('open');
-                drawer.classList.toggle('open', open);
-                backdrop.classList.toggle('open', open);
-                btn.classList.toggle('active', open);
-            }
-
-            $('ccToggleBtn').addEventListener('click', () => toggleControlCenter());
-            $('ccBackdrop').addEventListener('click', () => toggleControlCenter(false));
-            $('ccCloseBtn').addEventListener('click', () => toggleControlCenter(false));
-
-            function setVolume(val) {
-                const v = Math.min(1, Math.max(0, val));
-                state.volume = v;
-                video.volume = v;
-                video.muted = v === 0;
-                $('vVolumeFill').style.height = Math.round(v * 100) + '%';
-                $('vVolumePct').textContent = Math.round(v * 100) + '%';
-            }
-
-            const volEl = $('vVolumeSlider');
-            let draggingVol = false;
-            const updateVolFromPointer = (clientY) => {
-                const rect = volEl.getBoundingClientRect();
-                setVolume(1 - ((clientY - rect.top) / rect.height));
-            };
-            volEl.addEventListener('pointerdown', (e) => {
-                draggingVol = true;
-                volEl.setPointerCapture(e.pointerId);
-                updateVolFromPointer(e.clientY);
-            });
-            volEl.addEventListener('pointermove', (e) => {
-                if (draggingVol) updateVolFromPointer(e.clientY);
-            });
-            volEl.addEventListener('pointerup', () => { draggingVol = false; });
-
-            $('tileRoomBtn').addEventListener('click', () => {
-                toggleControlCenter(false);
-                $('roomModal').classList.remove('hidden');
-            });
-
-            $('tileMeetBtn').addEventListener('click', () => {
-                state.meetMode = !state.meetMode;
-                $('tileMeetBtn').classList.toggle('active-green', state.meetMode);
-                $('tileMeetSub').textContent = state.meetMode ? 'فعال' : 'غیرفعال';
+            /* ==================== نوار بالا، تب‌ها و مودال ==================== */
+            $('usernameInput').addEventListener('input', (e) => {
+                state.username = e.target.value.trim() || 'کاربر';
                 saveState();
             });
 
-            $('btnPip').addEventListener('click', async () => {
-                try {
-                    if (document.pictureInPictureElement) {
-                        await document.exitPictureInPicture();
-                    } else if (video.requestPictureInPicture) {
-                        await video.requestPictureInPicture();
-                    }
-                } catch (_) {
-                    showToast('تصویر در تصویر در این مرورگر پشتیبانی نمی‌شود.', 'warning');
-                }
-            });
-
-            $('btnPeerBuffer').addEventListener('click', () => {
-                state.pauseOnPeerBuffer = !state.pauseOnPeerBuffer;
-                $('btnPeerBuffer').classList.toggle('active', state.pauseOnPeerBuffer);
+            $('meetModeBtn').addEventListener('click', () => {
+                state.meetAntiPause = !state.meetAntiPause;
+                $('meetModeBtn').textContent = state.meetAntiPause ? 'حالت میت (ضد قطع): فعال' : 'حالت میت (ضد قطع): خاموش';
+                $('meetModeBtn').className = state.meetAntiPause ? 'btn-ok' : '';
+                updateWakeLock();
                 saveState();
             });
 
-            $('btnNativeControls').addEventListener('click', () => {
-                state.nativeControls = !state.nativeControls;
-                video.controls = state.nativeControls;
-                $('btnNativeControls').classList.toggle('active', state.nativeControls);
-            });
-
-            $('btnClearStorage').addEventListener('click', () => {
-                try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
-                window.location.href = window.location.pathname;
-            });
-
-            /* ==================== تب‌ها و مودال ==================== */
-            document.querySelectorAll('[data-tab]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const target = btn.getAttribute('data-tab');
-                    document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b === btn));
-                    ['source', 'chat', 'playlist'].forEach((p) => {
-                        $('pane-' + p).classList.toggle('hidden', p !== target);
-                    });
-                });
-            });
-
-            document.querySelectorAll('[data-rtab]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const target = btn.getAttribute('data-rtab');
-                    document.querySelectorAll('[data-rtab]').forEach((b) => b.classList.toggle('active', b === btn));
-                    ['quick', 'manual'].forEach((p) => {
-                        $('rtab-' + p).classList.toggle('hidden', p !== target);
-                    });
-                });
-            });
-
-            $('hyperIslandBtn').addEventListener('click', () => $('roomModal').classList.remove('hidden'));
-            $('closeRoomModalBtn').addEventListener('click', () => $('roomModal').classList.add('hidden'));
-            $('roomModal').addEventListener('click', (e) => {
-                if (e.target === $('roomModal')) $('roomModal').classList.add('hidden');
+            $('openRoomModalBtn').addEventListener('click', () => $('roomModalBackdrop').classList.remove('hidden'));
+            $('closeRoomModalBtn').addEventListener('click', () => $('roomModalBackdrop').classList.add('hidden'));
+            $('roomModalBackdrop').addEventListener('click', (e) => {
+                if (e.target === $('roomModalBackdrop')) $('roomModalBackdrop').classList.add('hidden');
             });
 
             $('createRoomBtn').addEventListener('click', () => joinRoom(generateRoomCode(), false));
-            $('joinRoomBtn').addEventListener('click', () => {
-                joinRoom($('joinCodeInput').value, false);
-                $('roomModal').classList.add('hidden');
-            });
-
             $('copyInviteLinkBtn').addEventListener('click', () => {
                 if (!state.roomCode) joinRoom(generateRoomCode(), false);
-                const link = `${window.location.origin}${window.location.pathname}?room=${state.roomCode}`;
-                if (copyText(link)) showToast('لینک دعوت کپی شد!', 'success');
+                const link = `${location.origin}${location.pathname}?room=${state.roomCode}`;
+                if (copyText(link)) showToast('لینک دعوت کپی شد.', 'ok');
             });
 
-            /* ==================== منبع، چت و لیست پخش ==================== */
+            $('joinRoomBtn').addEventListener('click', () => {
+                joinRoom($('joinRoomInput').value, false);
+                $('roomModalBackdrop').classList.add('hidden');
+            });
+
+            $('clearStorageBtn').addEventListener('click', () => {
+                try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+                location.href = location.pathname;
+            });
+
+            document.querySelectorAll('[data-side-tab]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const target = btn.dataset.sideTab;
+                    document.querySelectorAll('[data-side-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+                    ['source', 'chat', 'playlist'].forEach((name) => {
+                        $('side-' + name).classList.toggle('hidden', name !== target);
+                    });
+                });
+            });
+
+            document.querySelectorAll('[data-modal-tab]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const target = btn.dataset.modalTab;
+                    document.querySelectorAll('[data-modal-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+                    ['invite', 'manual'].forEach((name) => {
+                        $('modal-' + name).classList.toggle('hidden', name !== target);
+                    });
+                });
+            });
+
+            /* ==================== منبع ویدیو، چت و لیست پخش ==================== */
             $('loadUrlBtn').addEventListener('click', () => {
                 const url = $('videoUrlInput').value.trim();
-                if (!url) return showToast('لطفاً لینک ویدیو را وارد کنید.', 'warning');
-                loadVideoSource(url, true, 0);
+                if (!url) {
+                    showToast('لطفاً لینک مستقیم ویدیو را وارد کنید.', 'warn');
+                    return;
+                }
+                loadVideo(url, true, 0);
             });
 
-            $('localVideoInput').addEventListener('change', (ev) => {
-                const file = ev.target.files && ev.target.files[0];
+            $('localFileInput').addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
                 if (!file) return;
-                loadVideoSource(URL.createObjectURL(file), false, 0);
-                showToast('فایل محلی بارگذاری شد.', 'success');
-                ev.target.value = '';
+                loadVideo(URL.createObjectURL(file), false, 0);
+                showToast('فایل محلی بارگذاری شد.', 'ok');
+                e.target.value = '';
             });
 
             document.querySelectorAll('.sample-btn').forEach((btn) => {
-                btn.addEventListener('click', () => loadVideoSource(btn.getAttribute('data-url'), true, 0));
+                btn.addEventListener('click', () => loadVideo(btn.dataset.url, true, 0));
             });
 
-            function addChatMessage(sender, text, isSystem = false, isSelf = false) {
-                const box = $('chatMessages');
-                const div = document.createElement('div');
-                div.className = 'chat-bubble' + (isSystem ? ' system' : (isSelf ? ' self' : ''));
+            function addChatMessage(who, text, isSystem = false, isSelf = false, persist = true) {
+                const el = document.createElement('div');
+                el.className = 'chat-msg' + (isSystem ? ' system' : (isSelf ? ' self' : ''));
                 if (!isSystem) {
-                    const span = document.createElement('span');
-                    span.className = 'chat-sender';
-                    span.textContent = sender;
-                    div.appendChild(span);
+                    const sender = document.createElement('span');
+                    sender.className = 'chat-sender';
+                    sender.textContent = who;
+                    el.appendChild(sender);
                 }
-                div.appendChild(document.createTextNode(text));
-                box.appendChild(div);
-                box.scrollTop = box.scrollHeight;
+                el.appendChild(document.createTextNode(text));
+                $('chatBox').appendChild(el);
+                $('chatBox').scrollTop = $('chatBox').scrollHeight;
 
-                if (!isSystem) {
-                    state.chat.push({ sender, text, isSelf });
+                if (persist && !isSystem) {
+                    state.chat.push({ who, text, isSelf });
                     if (state.chat.length > 60) state.chat.shift();
                     saveState();
                 }
@@ -2508,117 +1900,98 @@
                 const text = $('chatInput').value.trim();
                 if (!text) return;
                 $('chatInput').value = '';
-                addChatMessage(state.username, text, false, true);
+                addChatMessage(state.username, text, false, true, true);
                 broadcast('CHAT', { text });
             });
 
-            function spawnFloatingEmoji(emoji) {
+            function spawnEmoji(emoji) {
                 const el = document.createElement('div');
                 el.className = 'floating-emoji';
                 el.textContent = emoji;
                 el.style.left = (15 + Math.random() * 70) + '%';
                 $('emojiLayer').appendChild(el);
-                setTimeout(() => el.remove(), 2500);
+                setTimeout(() => el.remove(), 2200);
             }
 
             document.querySelectorAll('.emoji-btn').forEach((btn) => {
                 btn.addEventListener('click', () => {
-                    const emoji = btn.getAttribute('data-emoji');
-                    spawnFloatingEmoji(emoji);
+                    const emoji = btn.dataset.emoji;
+                    spawnEmoji(emoji);
                     broadcast('EMOJI', { emoji });
                 });
             });
 
             function renderPlaylist() {
-                const list = $('playlistList');
-                list.innerHTML = '';
-                if (state.playlist.length === 0) {
+                const box = $('playlistBox');
+                box.innerHTML = '';
+                if (!state.playlist.length) {
                     const empty = document.createElement('div');
-                    empty.style.color = 'var(--text-secondary)';
-                    empty.style.textAlign = 'center';
-                    empty.style.padding = '20px';
+                    empty.className = 'playlist-empty';
                     empty.textContent = 'لیست پخش خالی است.';
-                    list.appendChild(empty);
+                    box.appendChild(empty);
                     return;
                 }
                 state.playlist.forEach((item, index) => {
                     const row = document.createElement('div');
                     row.className = 'playlist-item';
+
                     const title = document.createElement('span');
                     title.className = 'playlist-title';
                     title.textContent = item.title;
 
                     const playBtn = document.createElement('button');
                     playBtn.type = 'button';
-                    playBtn.className = 'pill-btn pill-btn-primary';
-                    playBtn.style.padding = '6px 10px';
-                    playBtn.style.minHeight = '30px';
+                    playBtn.className = 'btn-accent';
                     playBtn.textContent = 'پخش';
-                    playBtn.onclick = () => loadVideoSource(item.url, true, 0);
+                    playBtn.addEventListener('click', () => loadVideo(item.url, true, 0));
 
                     const delBtn = document.createElement('button');
                     delBtn.type = 'button';
-                    delBtn.className = 'pill-btn';
-                    delBtn.style.padding = '6px 10px';
-                    delBtn.style.minHeight = '30px';
+                    delBtn.className = 'btn-danger';
                     delBtn.textContent = '✕';
-                    delBtn.onclick = () => {
+                    delBtn.addEventListener('click', () => {
                         state.playlist.splice(index, 1);
                         renderPlaylist();
                         saveState();
-                        broadcast('PLAYLIST_UPDATE', { playlist: state.playlist });
-                    };
+                        broadcast('PLAYLIST', { playlist: state.playlist });
+                    });
 
                     row.append(title, playBtn, delBtn);
-                    list.appendChild(row);
+                    box.appendChild(row);
                 });
             }
 
-            $('addPlaylistBtn').addEventListener('click', () => {
+            $('addPlBtn').addEventListener('click', () => {
                 const url = $('plUrlInput').value.trim();
                 const title = $('plTitleInput').value.trim() || `قسمت ${state.playlist.length + 1}`;
-                if (!url) return showToast('لینک قسمت را وارد کنید.', 'warning');
+                if (!url) {
+                    showToast('لینک مستقیم قسمت را وارد کنید.', 'warn');
+                    return;
+                }
                 state.playlist.push({ title, url });
                 $('plTitleInput').value = '';
                 $('plUrlInput').value = '';
                 renderPlaylist();
                 saveState();
-                broadcast('PLAYLIST_UPDATE', { playlist: state.playlist });
+                broadcast('PLAYLIST', { playlist: state.playlist });
             });
 
-            /* ==================== Wake Lock و ذخیره‌سازی ==================== */
-            async function requestWakeLock() {
-                try {
-                    if ('wakeLock' in navigator && !state.wakeLock) {
-                        state.wakeLock = await navigator.wakeLock.request('screen');
-                    }
-                } catch (_) {}
-            }
-
-            function releaseWakeLock() {
-                if (state.wakeLock) {
-                    try { state.wakeLock.release(); } catch (_) {}
-                    state.wakeLock = null;
-                }
-            }
-
+            /* ==================== ذخیره‌سازی حافظه (localStorage) ==================== */
             function saveState() {
                 try {
-                    const data = {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({
                         username: state.username,
                         roomCode: state.roomCode,
-                        videoUrl: getShareableUrl(),
+                        videoUrl: shareableVideoUrl(),
                         savedTime: Number.isFinite(video.currentTime) ? video.currentTime : state.savedTime,
-                        meetMode: state.meetMode,
-                        pauseOnPeerBuffer: state.pauseOnPeerBuffer,
+                        meetAntiPause: state.meetAntiPause,
                         playlist: state.playlist,
                         chat: state.chat.slice(-40)
-                    };
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                    }));
                 } catch (_) {}
             }
 
-            function loadSavedState() {
+            function loadState() {
                 try {
                     const raw = localStorage.getItem(STORAGE_KEY);
                     if (!raw) return;
@@ -2627,83 +2000,62 @@
                     if (data.roomCode) state.roomCode = data.roomCode;
                     if (data.videoUrl) state.videoUrl = data.videoUrl;
                     if (typeof data.savedTime === 'number') state.savedTime = data.savedTime;
-                    if (typeof data.meetMode === 'boolean') state.meetMode = data.meetMode;
-                    if (typeof data.pauseOnPeerBuffer === 'boolean') state.pauseOnPeerBuffer = data.pauseOnPeerBuffer;
+                    if (typeof data.meetAntiPause === 'boolean') state.meetAntiPause = data.meetAntiPause;
                     if (Array.isArray(data.playlist)) state.playlist = data.playlist;
                     if (Array.isArray(data.chat)) state.chat = data.chat;
                 } catch (_) {}
             }
 
-            $('usernameInput').addEventListener('input', (e) => {
-                state.username = e.target.value.trim() || 'کاربر';
-                saveState();
-            });
-
-            /* ==================== چرخش پیوسته پس‌زمینه HyperOS ==================== */
-            function startAuroraWheel() {
+            /* ==================== انیمیشن چرخش پس‌زمینه با requestAnimationFrame ==================== */
+            (function startAuroraRotation() {
                 const wheel = $('auroraWheel');
-                if (!wheel) return;
                 let angle = 0;
-                let lastTime = performance.now();
-
-                function tick(now) {
-                    const dt = Math.min(0.05, (now - lastTime) / 1000);
-                    lastTime = now;
-                    angle = (angle + dt * 18) % 360;
-                    const scale = 1.04 + Math.sin(angle * Math.PI / 180) * 0.04;
-                    wheel.style.transform = `rotate(${angle.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-                    requestAnimationFrame(tick);
+                let last = performance.now();
+                function frame(now) {
+                    const dt = Math.min(0.05, (now - last) / 1000);
+                    last = now;
+                    angle = (angle + dt * 16) % 360;
+                    wheel.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+                    requestAnimationFrame(frame);
                 }
-
-                requestAnimationFrame(tick);
-            }
+                requestAnimationFrame(frame);
+            })();
 
             /* ==================== راه‌اندازی اولیه ==================== */
-            function init() {
-                startAuroraWheel();
-                loadSavedState();
+            loadState();
+            $('usernameInput').value = state.username;
+            $('meetModeBtn').textContent = state.meetAntiPause ? 'حالت میت (ضد قطع): فعال' : 'حالت میت (ضد قطع): خاموش';
+            $('meetModeBtn').className = state.meetAntiPause ? 'btn-ok' : '';
+            renderPlaylist();
+            state.chat.forEach((c) => addChatMessage(c.who, c.text, false, c.isSelf, false));
+            updateWakeLock();
 
-                $('usernameInput').value = state.username;
-                $('tileMeetBtn').classList.toggle('active-green', state.meetMode);
-                $('tileMeetSub').textContent = state.meetMode ? 'فعال' : 'غیرفعال';
-                $('btnPeerBuffer').classList.toggle('active', state.pauseOnPeerBuffer);
-                setVolume(1);
-                renderPlaylist();
-
-                const savedChat = state.chat.slice();
-                state.chat = [];
-                savedChat.forEach((c) => addChatMessage(c.sender, c.text, false, c.isSelf));
-
-                const urlRoom = new URLSearchParams(window.location.search).get('room');
-                if (urlRoom) {
-                    joinRoom(urlRoom, true);
-                } else if (state.roomCode) {
-                    joinRoom(state.roomCode, false);
-                } else {
-                    updatePresenceUI();
-                }
-
-                if (state.videoUrl && !state.restoredTimeOnce) {
-                    state.restoredTimeOnce = true;
-                    loadVideoSource(state.videoUrl, false, state.savedTime || 0);
-                }
-
-                setInterval(() => {
-                    if (video.src && !video.paused && Number.isFinite(video.currentTime)) {
-                        state.savedTime = video.currentTime;
-                        saveState();
-                    }
-                }, 3000);
-
-                setInterval(() => {
-                    if (state.roomCode || (rtcChannel && rtcChannel.readyState === 'open')) {
-                        broadcast('HEARTBEAT');
-                    }
-                    updatePresenceUI();
-                }, 10000);
+            const urlRoom = new URLSearchParams(location.search).get('room');
+            if (urlRoom) {
+                joinRoom(urlRoom, true);
+            } else if (state.roomCode) {
+                joinRoom(state.roomCode, false);
+            } else {
+                updateStatusUI();
             }
 
-            init();
+            if (state.videoUrl) {
+                loadVideo(state.videoUrl, false, state.savedTime || 0);
+            }
+
+            setInterval(() => {
+                if (video.src && Number.isFinite(video.currentTime)) {
+                    state.savedTime = video.currentTime;
+                    saveState();
+                }
+            }, 3000);
+
+            setInterval(() => {
+                if (state.roomCode || (dc && dc.readyState === 'open')) {
+                    broadcast('HEARTBEAT');
+                }
+                updateStatusUI();
+            }, 10000);
         })();
     </script>
 </body>
