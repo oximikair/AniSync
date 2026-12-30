@@ -5,36 +5,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>انی‌سینک (AniSync) — تماشای همزمان انیمه</title>
     <style>
-        /* ==================== متغیرهای طراحی Xiaomi HyperOS ==================== */
+        /* ==================== متغیرهای پایه و طراحی HyperOS ==================== */
         :root {
-            --bg-base: #060812;
-            --glass-bg: rgba(18, 22, 38, 0.62);
-            --glass-bg-strong: rgba(16, 20, 34, 0.84);
-            --glass-border: rgba(255, 255, 255, 0.12);
-            --glass-border-hover: rgba(255, 255, 255, 0.24);
-            --text-primary: #F8FAFC;
-            --text-secondary: #94A3B8;
-            --hyper-blue: #0D84FF;
-            --hyper-green: #30D158;
-            --hyper-purple: #8B5CF6;
-            --hyper-pink: #EC4899;
-            --hyper-orange: #FF9F0A;
-            --hyper-red: #FF453A;
+            --bg-base: #070914;
+            --glass-bg: rgba(15, 20, 35, 0.56);
+            --glass-bg-strong: rgba(12, 18, 34, 0.86);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-border-hover: rgba(255, 255, 255, 0.28);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --hyper-blue: #0ea5e9;
+            --hyper-green: #30d158;
+            --hyper-purple: #9333ea;
+            --hyper-emerald: #10b981;
+            --hyper-pink: #ec4899;
+            --hyper-orange: #ff9f0a;
+            --hyper-red: #ff453a;
             --radius-card: 26px;
-            --radius-squircle: 24px;
+            --radius-squircle: 22px;
             --radius-pill: 999px;
-            --shadow-glass: 0 18px 48px rgba(0, 0, 0, 0.45);
-            --transition-spring: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            --shadow-glass: 0 20px 50px rgba(0, 0, 0, 0.45);
+            --transition-spring: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            -webkit-tap-highlight-color: transparent;
         }
 
         html, body {
+            margin: 0;
+            padding: 0;
             width: 100%;
             min-height: 100vh;
             overflow-x: hidden;
@@ -54,110 +54,50 @@
         .aurora-bg {
             position: fixed;
             inset: 0;
-            z-index: -1;
-            overflow: hidden;
-            background: var(--bg-base);
+            z-index: 0;
             pointer-events: none;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 35%, #121833 0%, var(--bg-base) 75%);
         }
 
-        .aurora-conic {
+        .aurora-wheel {
             position: absolute;
             top: 50%;
             left: 50%;
-            width: 170vmax;
-            height: 170vmax;
-            transform: translate(-50%, -50%);
+            width: 175vmax;
+            height: 175vmax;
+            margin: -87.5vmax 0 0 -87.5vmax;
+            border-radius: 50%;
             background: conic-gradient(
                 from 0deg,
-                rgba(139, 92, 246, 0.36),
-                rgba(16, 185, 129, 0.30),
-                rgba(236, 72, 153, 0.35),
-                rgba(13, 132, 255, 0.38),
-                rgba(139, 92, 246, 0.36)
+                var(--hyper-purple) 0deg 95deg,
+                var(--hyper-emerald) 95deg 185deg,
+                var(--hyper-pink) 185deg 275deg,
+                var(--hyper-blue) 275deg 360deg
             );
-            filter: blur(110px);
+            filter: blur(82px);
             opacity: 0.72;
-            animation: hyperConicSpin 22s linear infinite;
             will-change: transform;
         }
 
-        .aurora-orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(95px);
-            opacity: 0.58;
-            will-change: transform;
-        }
-
-        .orb-purple {
-            width: 56vmax;
-            height: 56vmax;
-            top: -18vmax;
-            right: -12vmax;
-            background: radial-gradient(circle, #8B5CF6 0%, rgba(139, 92, 246, 0.3) 45%, transparent 72%);
-            animation: orbitPurple 16s ease-in-out infinite alternate;
-        }
-
-        .orb-green {
-            width: 50vmax;
-            height: 50vmax;
-            bottom: -16vmax;
-            right: 10vmax;
-            background: radial-gradient(circle, #10B981 0%, rgba(16, 185, 129, 0.28) 45%, transparent 72%);
-            animation: orbitGreen 19s ease-in-out infinite alternate;
-        }
-
-        .orb-pink {
-            width: 52vmax;
-            height: 52vmax;
-            top: 16vmax;
-            left: -14vmax;
-            background: radial-gradient(circle, #EC4899 0%, rgba(236, 72, 153, 0.28) 45%, transparent 72%);
-            animation: orbitPink 15s ease-in-out infinite alternate;
-        }
-
-        .orb-blue {
-            width: 58vmax;
-            height: 58vmax;
-            bottom: -18vmax;
-            left: -8vmax;
-            background: radial-gradient(circle, #0D84FF 0%, rgba(13, 132, 255, 0.32) 45%, transparent 72%);
-            animation: orbitBlue 21s ease-in-out infinite alternate;
-        }
-
-        .aurora-veil {
+        .aurora-glow {
             position: absolute;
             inset: 0;
-            background: radial-gradient(circle at 50% 25%, rgba(6, 8, 18, 0.22) 0%, rgba(6, 8, 18, 0.65) 100%);
+            background:
+                radial-gradient(circle at 22% 20%, rgba(147, 51, 234, 0.25), transparent 45%),
+                radial-gradient(circle at 80% 78%, rgba(16, 185, 129, 0.22), transparent 48%),
+                radial-gradient(circle at 50% 50%, rgba(7, 9, 20, 0.14), rgba(7, 9, 20, 0.52) 100%);
         }
 
-        @keyframes hyperConicSpin {
-            0% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
-            50% { transform: translate(-50%, -50%) rotate(180deg) scale(1.08); }
-            100% { transform: translate(-50%, -50%) rotate(360deg) scale(1); }
+        .app-layer {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
         }
 
-        @keyframes orbitPurple {
-            0% { transform: translate3d(0, 0, 0) scale(1); }
-            100% { transform: translate3d(-12vw, 18vh, 0) scale(1.14); }
-        }
-
-        @keyframes orbitGreen {
-            0% { transform: translate3d(0, 0, 0) scale(1); }
-            100% { transform: translate3d(-14vw, -18vh, 0) scale(1.12); }
-        }
-
-        @keyframes orbitPink {
-            0% { transform: translate3d(0, 0, 0) scale(1.04); }
-            100% { transform: translate3d(16vw, 12vh, 0) scale(0.94); }
-        }
-
-        @keyframes orbitBlue {
-            0% { transform: translate3d(0, 0, 0) scale(1); }
-            100% { transform: translate3d(18vw, -14vh, 0) scale(1.12); }
-        }
-
-        /* ==================== عناصر پایه و دکمه‌ها ==================== */
         button, input, select, textarea {
             font-family: inherit;
             color: inherit;
@@ -190,6 +130,7 @@
             position: sticky;
             top: 0;
             z-index: 40;
+            width: 100%;
             padding: 12px 16px;
             display: flex;
             align-items: center;
@@ -207,20 +148,20 @@
         }
 
         .brand-logo {
-            width: 38px;
-            height: 38px;
-            border-radius: 13px;
-            background: linear-gradient(135deg, var(--hyper-blue), var(--hyper-purple));
+            width: 40px;
+            height: 40px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--hyper-blue), var(--hyper-purple), var(--hyper-pink));
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 6px 20px rgba(13, 132, 255, 0.4);
+            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.42);
         }
 
         .brand-text h1 {
-            font-size: 15px;
+            margin: 0;
+            font-size: 16px;
             font-weight: 800;
-            letter-spacing: -0.2px;
         }
 
         .brand-text span {
@@ -233,19 +174,19 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 7px 14px;
-            background: rgba(10, 12, 22, 0.82);
+            padding: 8px 15px;
+            background: rgba(9, 12, 26, 0.78);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: var(--radius-pill);
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-            cursor: pointer;
             max-width: 100%;
+            min-width: 0;
         }
 
         .hyper-island:hover {
-            border-color: rgba(255, 255, 255, 0.3);
+            border-color: var(--glass-border-hover);
         }
 
         .status-dot {
@@ -259,7 +200,7 @@
 
         .status-dot.waiting {
             background: var(--hyper-blue);
-            box-shadow: 0 0 10px var(--hyper-blue);
+            box-shadow: 0 0 12px var(--hyper-blue);
         }
 
         .status-dot.online {
@@ -273,7 +214,7 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 170px;
+            max-width: 180px;
         }
 
         .island-code {
@@ -282,7 +223,7 @@
             font-weight: 800;
             padding: 2px 8px;
             border-radius: var(--radius-pill);
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.14);
             color: #fff;
             direction: ltr;
         }
@@ -291,9 +232,9 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            padding: 9px 14px;
+            padding: 9px 15px;
             border-radius: var(--radius-pill);
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(15, 23, 42, 0.68);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border: 1px solid var(--glass-border);
@@ -307,7 +248,7 @@
         .cc-toggle-btn.active {
             background: var(--hyper-blue);
             border-color: transparent;
-            box-shadow: 0 6px 20px rgba(13, 132, 255, 0.45);
+            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.45);
         }
 
         /* ==================== مرکز کنترل کشویی HyperOS ==================== */
@@ -315,12 +256,12 @@
             position: fixed;
             inset: 0;
             z-index: 48;
-            background: rgba(4, 6, 14, 0.55);
+            background: rgba(4, 6, 14, 0.52);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.28s ease;
+            transition: opacity 0.25s ease;
         }
 
         .cc-backdrop.open {
@@ -330,16 +271,16 @@
 
         .cc-drawer {
             position: fixed;
-            top: 68px;
+            top: 72px;
             left: 50%;
-            transform: translateX(-50%) translateY(-20px) scale(0.96);
+            transform: translateX(-50%) translateY(-18px) scale(0.96);
             width: min(94vw, 430px);
             z-index: 50;
             padding: 18px;
             background: var(--glass-bg-strong);
             backdrop-filter: blur(28px);
             -webkit-backdrop-filter: blur(28px);
-            border: 1px solid rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.18);
             border-radius: 30px;
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
             opacity: 0;
@@ -357,31 +298,26 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             padding: 0 4px;
         }
 
         .cc-title {
             font-size: 14px;
             font-weight: 800;
-            color: #fff;
         }
 
         .cc-name-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
             margin-bottom: 14px;
         }
 
         .cc-name-input {
-            flex: 1;
-            padding: 9px 14px;
+            width: 100%;
+            padding: 10px 14px;
             border-radius: 14px;
             background: rgba(255, 255, 255, 0.08);
             border: 1px solid var(--glass-border);
             font-size: 13px;
-            color: #fff;
         }
 
         .cc-name-input:focus {
@@ -402,24 +338,23 @@
             justify-content: space-between;
             gap: 10px;
             padding: 16px;
-            min-height: 94px;
+            min-height: 96px;
             border-radius: var(--radius-squircle);
             background: rgba(255, 255, 255, 0.09);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             text-align: right;
-            color: #fff;
         }
 
         .squircle-tile.active-blue {
             background: linear-gradient(135deg, #0D84FF, #0066D6);
-            border-color: rgba(255, 255, 255, 0.25);
-            box-shadow: 0 10px 24px rgba(13, 132, 255, 0.42);
+            border-color: rgba(255, 255, 255, 0.28);
+            box-shadow: 0 10px 24px rgba(13, 132, 255, 0.45);
         }
 
         .squircle-tile.active-green {
             background: linear-gradient(135deg, #30D158, #199E3D);
-            border-color: rgba(255, 255, 255, 0.25);
-            box-shadow: 0 10px 24px rgba(48, 209, 88, 0.38);
+            border-color: rgba(255, 255, 255, 0.28);
+            box-shadow: 0 10px 24px rgba(48, 209, 88, 0.42);
         }
 
         .tile-title {
@@ -430,7 +365,7 @@
 
         .tile-sub {
             font-size: 11px;
-            opacity: 0.85;
+            opacity: 0.9;
             display: block;
             margin-top: 2px;
         }
@@ -442,13 +377,12 @@
             align-items: stretch;
         }
 
-        /* اسلایدر عمودی کلفت صدا به سبک HyperOS */
         .v-slider-wrap {
             position: relative;
             height: 176px;
             border-radius: 26px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.18);
             overflow: hidden;
             touch-action: none;
             cursor: ns-resize;
@@ -505,17 +439,16 @@
             height: 58px;
             border-radius: 50%;
             background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.16);
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #fff;
         }
 
         .circle-btn.active {
             background: var(--hyper-blue);
-            border-color: rgba(255, 255, 255, 0.25);
-            box-shadow: 0 8px 20px rgba(13, 132, 255, 0.45);
+            border-color: rgba(255, 255, 255, 0.28);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.45);
         }
 
         .circle-btn.danger:hover {
@@ -531,23 +464,24 @@
             line-height: 1.25;
         }
 
-        /* ==================== چیدمان اصلی دو ستونه ==================== */
+        /* ==================== چیدمان اصلی ==================== */
         .app-shell {
+            width: 100%;
             max-width: 1440px;
             margin: 0 auto;
-            padding: 6px 16px 28px;
+            padding: 8px 16px 28px;
             display: grid;
             grid-template-columns: minmax(0, 1.65fr) minmax(320px, 0.95fr);
             gap: 18px;
             align-items: start;
         }
 
-        /* ==================== کارت ویدیو پلیر شیشه‌ای ==================== */
         .player-card {
             padding: 14px;
             display: flex;
             flex-direction: column;
             gap: 12px;
+            min-width: 0;
         }
 
         .video-stage {
@@ -557,7 +491,7 @@
             background: #000;
             border-radius: 20px;
             overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
         }
 
         .video-stage video {
@@ -574,7 +508,6 @@
             font-size: 1.05em;
         }
 
-        /* لایه ایموجی شناور روی ویدیو */
         .emoji-layer {
             position: absolute;
             inset: 0;
@@ -588,7 +521,7 @@
             bottom: 14px;
             font-size: 32px;
             animation: floatUp 2.4s ease-out forwards;
-            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
         }
 
         @keyframes floatUp {
@@ -597,7 +530,6 @@
             100% { transform: translateY(-220px) scale(1); opacity: 0; }
         }
 
-        /* لایه اعلان‌ها و هشدارهای روی ویدیو (همگی پیش‌فرض مخفی) */
         .video-overlays {
             position: absolute;
             inset: 12px;
@@ -631,15 +563,15 @@
         }
 
         .pill-buffering {
-            background: rgba(15, 23, 42, 0.85);
+            background: rgba(15, 23, 42, 0.88);
             color: #fff;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.22);
         }
 
         .pill-unmute {
             background: linear-gradient(135deg, #FF9F0A, #FF6B00);
-            color: #080A12;
-            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #090c1a;
+            border: 1px solid rgba(255, 255, 255, 0.4);
             box-shadow: 0 8px 24px rgba(255, 159, 10, 0.55);
             align-self: center;
         }
@@ -653,13 +585,12 @@
             gap: 10px;
             padding: 10px 14px;
             border-radius: 16px;
-            background: rgba(255, 69, 58, 0.9);
+            background: rgba(255, 69, 58, 0.92);
             color: #fff;
             font-size: 12px;
             font-weight: 700;
         }
 
-        /* نوار زمان کلفت HyperOS */
         .seek-section {
             display: flex;
             align-items: center;
@@ -680,7 +611,7 @@
         .seek-track-wrap {
             position: relative;
             flex: 1;
-            height: 22px;
+            height: 24px;
             display: flex;
             align-items: center;
             touch-action: none;
@@ -692,7 +623,7 @@
             width: 100%;
             height: 10px;
             border-radius: var(--radius-pill);
-            background: rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.16);
             overflow: hidden;
         }
 
@@ -716,7 +647,6 @@
             direction: ltr;
         }
 
-        /* ردیف دکمه‌های کنترل پلیر */
         .controls-row {
             display: flex;
             flex-wrap: wrap;
@@ -739,8 +669,8 @@
             gap: 6px;
             padding: 9px 13px;
             border-radius: var(--radius-pill);
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.11);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             color: #fff;
             font-size: 12.5px;
             font-weight: 700;
@@ -748,32 +678,32 @@
         }
 
         .pill-btn:hover {
-            background: rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.2);
         }
 
         .pill-btn-primary {
             background: linear-gradient(135deg, var(--hyper-blue), #0066D6);
-            border-color: rgba(255, 255, 255, 0.22);
-            box-shadow: 0 6px 18px rgba(13, 132, 255, 0.4);
+            border-color: rgba(255, 255, 255, 0.24);
+            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.4);
         }
 
         .pill-btn-orange {
-            background: rgba(255, 159, 10, 0.18);
-            border-color: rgba(255, 159, 10, 0.4);
-            color: #FFD08A;
+            background: rgba(255, 159, 10, 0.2);
+            border-color: rgba(255, 159, 10, 0.45);
+            color: #FDE68A;
         }
 
         .pill-btn-green {
-            background: rgba(48, 209, 88, 0.18);
-            border-color: rgba(48, 209, 88, 0.42);
+            background: rgba(48, 209, 88, 0.2);
+            border-color: rgba(48, 209, 88, 0.45);
             color: #86EFAC;
         }
 
         .speed-select {
             padding: 8px 10px;
             border-radius: var(--radius-pill);
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.11);
+            border: 1px solid rgba(255, 255, 255, 0.16);
             color: #fff;
             font-size: 12.5px;
             font-weight: 700;
@@ -782,17 +712,18 @@
         }
 
         .speed-select option {
-            background: #121728;
+            background: #0f172a;
             color: #fff;
         }
 
-        /* ==================== پنل کناری/پایینی با ۳ تب HyperOS ==================== */
+        /* ==================== پنل کناری ==================== */
         .side-panel {
             padding: 14px;
             display: flex;
             flex-direction: column;
             gap: 14px;
             min-height: 520px;
+            min-width: 0;
         }
 
         .segmented-tabs {
@@ -801,8 +732,8 @@
             gap: 6px;
             padding: 5px;
             border-radius: 18px;
-            background: rgba(0, 0, 0, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .seg-tab {
@@ -817,7 +748,7 @@
         .seg-tab.active {
             background: var(--hyper-blue);
             color: #fff;
-            box-shadow: 0 6px 16px rgba(13, 132, 255, 0.4);
+            box-shadow: 0 6px 16px rgba(14, 165, 233, 0.45);
         }
 
         .tab-pane {
@@ -837,9 +768,10 @@
 
         .text-input {
             width: 100%;
+            min-width: 0;
             padding: 11px 14px;
             border-radius: 16px;
-            background: rgba(0, 0, 0, 0.35);
+            background: rgba(0, 0, 0, 0.32);
             border: 1px solid var(--glass-border);
             color: #fff;
             font-size: 13px;
@@ -852,6 +784,7 @@
         .input-row {
             display: flex;
             gap: 8px;
+            min-width: 0;
         }
 
         .sample-grid {
@@ -868,8 +801,8 @@
             width: 100%;
             padding: 12px;
             border-radius: 16px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px dashed rgba(255, 255, 255, 0.24);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px dashed rgba(255, 255, 255, 0.28);
             color: #fff;
             font-size: 13px;
             font-weight: 700;
@@ -877,11 +810,10 @@
         }
 
         .file-drop-btn:hover {
-            background: rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.14);
             border-color: var(--hyper-blue);
         }
 
-        /* چت زنده */
         .chat-messages {
             flex: 1;
             min-height: 290px;
@@ -900,8 +832,8 @@
             font-size: 13px;
             word-break: break-word;
             align-self: flex-end;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.14);
         }
 
         .chat-bubble.self {
@@ -913,7 +845,7 @@
         .chat-bubble.system {
             align-self: center;
             max-width: 96%;
-            background: rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.08);
             color: var(--text-secondary);
             font-size: 11.5px;
             padding: 5px 12px;
@@ -923,7 +855,7 @@
         .chat-sender {
             font-size: 10.5px;
             font-weight: 800;
-            opacity: 0.8;
+            opacity: 0.85;
             margin-bottom: 2px;
             display: block;
         }
@@ -935,7 +867,7 @@
             gap: 6px;
             padding: 6px 8px;
             border-radius: 16px;
-            background: rgba(0, 0, 0, 0.28);
+            background: rgba(0, 0, 0, 0.25);
         }
 
         .emoji-btn {
@@ -945,11 +877,10 @@
         }
 
         .emoji-btn:hover {
-            background: rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.16);
             transform: scale(1.18);
         }
 
-        /* لیست پخش */
         .playlist-list {
             display: flex;
             flex-direction: column;
@@ -965,8 +896,8 @@
             gap: 8px;
             padding: 10px 12px;
             border-radius: 16px;
-            background: rgba(255, 255, 255, 0.07);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
         }
 
         .playlist-title {
@@ -1013,6 +944,7 @@
         }
 
         .modal-head h2 {
+            margin: 0;
             font-size: 16px;
             font-weight: 800;
         }
@@ -1023,8 +955,8 @@
             justify-content: space-between;
             padding: 14px 16px;
             border-radius: 18px;
-            background: rgba(13, 132, 255, 0.16);
-            border: 1px solid rgba(13, 132, 255, 0.4);
+            background: rgba(14, 165, 233, 0.2);
+            border: 1px solid rgba(14, 165, 233, 0.45);
         }
 
         .room-code-big {
@@ -1049,7 +981,7 @@
             resize: vertical;
         }
 
-        /* ==================== Toast Notifications ==================== */
+        /* ==================== اعلان‌های Toast ==================== */
         .toast-wrap {
             position: fixed;
             bottom: 18px;
@@ -1067,20 +999,21 @@
         .toast {
             padding: 10px 16px;
             border-radius: var(--radius-pill);
-            background: rgba(14, 18, 32, 0.92);
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(15, 23, 42, 0.94);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             color: #fff;
             font-size: 12.5px;
             font-weight: 700;
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
             text-align: center;
+            transition: opacity 0.25s ease, transform 0.25s ease;
         }
 
-        .toast.success { border-color: rgba(48, 209, 88, 0.6); color: #86EFAC; }
-        .toast.error { border-color: rgba(255, 69, 58, 0.6); color: #FCA5A5; }
-        .toast.warning { border-color: rgba(255, 159, 10, 0.6); color: #FDE68A; }
+        .toast.success { border-color: rgba(48, 209, 88, 0.65); color: #86EFAC; }
+        .toast.error { border-color: rgba(255, 69, 58, 0.65); color: #FCA5A5; }
+        .toast.warning { border-color: rgba(255, 159, 10, 0.65); color: #FDE68A; }
 
-        /* ==================== واکنش‌گرایی موبایل ==================== */
+        /* ==================== واکنش‌گرایی ==================== */
         @media (max-width: 960px) {
             .app-shell {
                 grid-template-columns: 1fr;
@@ -1096,13 +1029,16 @@
 
         @media (max-width: 520px) {
             .top-bar {
-                padding: 10px 10px;
+                padding: 10px;
             }
             .brand-text h1 {
                 display: none;
             }
             .cc-toggle-btn span {
                 display: none;
+            }
+            .island-text {
+                max-width: 125px;
             }
             .pill-btn {
                 padding: 8px 10px;
@@ -1112,273 +1048,259 @@
     </style>
 </head>
 <body>
-    <!-- پس‌زمینه متحرک HyperOS About Phone (بنفش، سبز، صورتی، آبی) -->
+    <!-- پس‌زمینه متحرک HyperOS About Phone -->
     <div class="aurora-bg" aria-hidden="true">
-        <div class="aurora-conic"></div>
-        <div class="aurora-orb orb-purple"></div>
-        <div class="aurora-orb orb-green"></div>
-        <div class="aurora-orb orb-pink"></div>
-        <div class="aurora-orb orb-blue"></div>
-        <div class="aurora-veil"></div>
+        <div id="auroraWheel" class="aurora-wheel"></div>
+        <div class="aurora-glow"></div>
     </div>
 
-    <!-- نوار شناور بالا با HyperIsland -->
-    <header class="top-bar">
-        <div class="brand">
-            <div class="brand-logo" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
-                    <path d="M8 5v14l11-7z"/>
-                </svg>
-            </div>
-            <div class="brand-text">
-                <h1>انی‌سینک</h1>
-                <span>تماشای همزمان انیمه</span>
-            </div>
-        </div>
-
-        <button id="hyperIslandBtn" type="button" class="hyper-island" title="تنظیمات اتاق و لینک دعوت">
-            <span id="statusDot" class="status-dot"></span>
-            <span id="islandStatusText" class="island-text">آفلاین — ورود به اتاق</span>
-            <span id="islandRoomCode" class="island-code hidden">-----</span>
-        </button>
-
-        <button id="ccToggleBtn" type="button" class="cc-toggle-btn" title="باز کردن مرکز کنترل HyperOS">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                <line x1="4" y1="6" x2="20" y2="6"/>
-                <circle cx="9" cy="6" r="2.2" fill="currentColor"/>
-                <line x1="4" y1="12" x2="20" y2="12"/>
-                <circle cx="15" cy="12" r="2.2" fill="currentColor"/>
-                <line x1="4" y1="18" x2="20" y2="18"/>
-                <circle cx="10" cy="18" r="2.2" fill="currentColor"/>
-            </svg>
-            <span>مرکز کنترل</span>
-        </button>
-    </header>
-
-    <!-- پس‌زمینه و پنل کشویی مرکز کنترل HyperOS -->
-    <div id="ccBackdrop" class="cc-backdrop"></div>
-    <aside id="ccDrawer" class="cc-drawer" aria-label="مرکز کنترل HyperOS">
-        <div class="cc-header">
-            <span class="cc-title">مرکز کنترل HyperOS</span>
-            <button id="ccCloseBtn" type="button" class="pill-btn" style="padding:4px 10px;min-height:28px;">✕</button>
-        </div>
-
-        <div class="cc-name-row">
-            <input id="usernameInput" type="text" class="cc-name-input" placeholder="نام نمایشی شما (مثلاً آرش)" maxlength="24">
-        </div>
-
-        <!-- ردیف اول: دو کاشی بزرگ Squircle -->
-        <div class="cc-top-tiles">
-            <button id="tileRoomBtn" type="button" class="squircle-tile">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-                </svg>
-                <div>
-                    <span class="tile-title">اتاق و لینک دعوت</span>
-                    <span id="tileRoomSub" class="tile-sub">آفلاین</span>
-                </div>
-            </button>
-
-            <button id="tileMeetBtn" type="button" class="squircle-tile active-green">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                </svg>
-                <div>
-                    <span class="tile-title">حالت میت (ضد قطع)</span>
-                    <span id="tileMeetSub" class="tile-sub">فعال</span>
-                </div>
-            </button>
-        </div>
-
-        <!-- ردیف دوم: اسلایدر عمودی صدا + شبکه ۲×۲ دکمه‌های دایره‌ای -->
-        <div class="cc-bottom-row">
-            <div id="vVolumeSlider" class="v-slider-wrap" title="تنظیم صدا (بکشید)">
-                <div id="vVolumeFill" class="v-slider-fill"></div>
-                <div class="v-slider-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+    <div class="app-layer">
+        <!-- نوار شناور بالا + HyperIsland -->
+        <header class="top-bar">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+                        <path d="M8 5v14l11-7z"/>
                     </svg>
-                    <span id="vVolumePct" class="v-slider-pct">100%</span>
+                </div>
+                <div class="brand-text">
+                    <h1>انی‌سینک</h1>
+                    <span>تماشای همزمان انیمه</span>
                 </div>
             </div>
 
-            <div class="cc-circles-grid">
-                <div class="circle-toggle-wrap">
-                    <button id="btnPip" type="button" class="circle-btn" title="تصویر در تصویر">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="2" y="4" width="20" height="16" rx="3"/>
-                            <rect x="11" y="11" width="9" height="7" rx="1.5" fill="currentColor"/>
-                        </svg>
-                    </button>
-                    <span class="circle-label">تصویر در تصویر</span>
-                </div>
+            <button id="hyperIslandBtn" type="button" class="hyper-island" title="تنظیمات اتاق و لینک دعوت">
+                <span id="statusDot" class="status-dot"></span>
+                <span id="islandStatusText" class="island-text">آفلاین — ورود به اتاق</span>
+                <span id="islandRoomCode" class="island-code hidden">-----</span>
+            </button>
 
-                <div class="circle-toggle-wrap">
-                    <button id="btnPeerBuffer" type="button" class="circle-btn" title="توقف هنگام بافر دوست">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="9"/>
-                            <path d="M10 9v6M14 9v6"/>
-                        </svg>
-                    </button>
-                    <span class="circle-label">توقف هنگام بافر دوست</span>
-                </div>
+            <button id="ccToggleBtn" type="button" class="cc-toggle-btn" title="باز کردن مرکز کنترل HyperOS">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="4" y1="6" x2="20" y2="6"/>
+                    <circle cx="9" cy="6" r="2.2" fill="currentColor"/>
+                    <line x1="4" y1="12" x2="20" y2="12"/>
+                    <circle cx="15" cy="12" r="2.2" fill="currentColor"/>
+                    <line x1="4" y1="18" x2="20" y2="18"/>
+                    <circle cx="10" cy="18" r="2.2" fill="currentColor"/>
+                </svg>
+                <span>مرکز کنترل</span>
+            </button>
+        </header>
 
-                <div class="circle-toggle-wrap">
-                    <button id="btnNativeControls" type="button" class="circle-btn" title="کنترلر پیش‌فرض مرورگر">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="2" y="5" width="20" height="14" rx="3"/>
-                            <polygon points="10,9 15,12 10,15" fill="currentColor"/>
-                        </svg>
-                    </button>
-                    <span class="circle-label">کنترلر پیش‌فرض</span>
-                </div>
-
-                <div class="circle-toggle-wrap">
-                    <button id="btnClearStorage" type="button" class="circle-btn danger" title="پاک‌سازی حافظه">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="3 6 5 6 21 6"/>
-                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-                            <path d="M10 11v6M14 11v6"/>
-                        </svg>
-                    </button>
-                    <span class="circle-label">پاک‌سازی حافظه</span>
-                </div>
+        <!-- پس‌زمینه و پنل کشویی مرکز کنترل HyperOS -->
+        <div id="ccBackdrop" class="cc-backdrop"></div>
+        <aside id="ccDrawer" class="cc-drawer" aria-label="مرکز کنترل HyperOS">
+            <div class="cc-header">
+                <span class="cc-title">مرکز کنترل HyperOS</span>
+                <button id="ccCloseBtn" type="button" class="pill-btn" style="padding:4px 10px;min-height:28px;">✕</button>
             </div>
-        </div>
-    </aside>
 
-    <!-- بدنه اصلی برنامه -->
-    <main class="app-shell">
-        <!-- ستون ویدیو پلیر -->
-        <section class="glass-card player-card">
-            <div id="videoStage" class="video-stage">
-                <!-- بدون crossorigin="anonymous" تا لینک‌های مستقیم MKV و MP4 بدون خطای CORS پخش شوند -->
-                <video id="videoPlayer" playsinline preload="metadata"></video>
+            <div class="cc-name-row">
+                <input id="usernameInput" type="text" class="cc-name-input" placeholder="نام نمایشی شما (مثلاً آرش)" maxlength="24">
+            </div>
 
-                <div id="emojiLayer" class="emoji-layer"></div>
-
-                <!-- لایه هشدارها (پیش‌فرض همگی hidden) -->
-                <div class="video-overlays">
-                    <div class="overlay-top-stack">
-                        <div id="bufferingPill" class="overlay-pill pill-buffering hidden">در حال بافر...</div>
-                        <div id="codecBanner" class="codec-banner hidden">
-                            <span>⚠️ مرورگر گوشی تصویر کدک x265 / 10-bit MKV را پشتیبانی نمی‌کند. لطفاً نسخه MP4 یا x264 امتحان کنید.</span>
-                            <button id="dismissCodecBtn" type="button" style="color:#fff;font-weight:800;padding:2px 6px;">✕</button>
-                        </div>
+            <div class="cc-top-tiles">
+                <button id="tileRoomBtn" type="button" class="squircle-tile">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                    </svg>
+                    <div>
+                        <span class="tile-title">اتاق و لینک دعوت</span>
+                        <span id="tileRoomSub" class="tile-sub">آفلاین</span>
                     </div>
-                    <button id="unmutePill" type="button" class="overlay-pill pill-unmute hidden">🔊 پخش بی‌صدا شد — برای وصل صدا بزنید</button>
-                </div>
-            </div>
+                </button>
 
-            <!-- نوار زمان کلفت HyperOS -->
-            <div class="seek-section">
-                <span id="currentTimeLabel" class="time-label">00:00</span>
-                <div class="seek-track-wrap">
-                    <div class="seek-track">
-                        <div id="seekFill" class="seek-fill"></div>
+                <button id="tileMeetBtn" type="button" class="squircle-tile active-green">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                    <div>
+                        <span class="tile-title">حالت میت (ضد قطع)</span>
+                        <span id="tileMeetSub" class="tile-sub">فعال</span>
                     </div>
-                    <input id="seekSlider" class="seek-input" type="range" min="0" max="100" step="0.1" value="0" aria-label="زمان ویدیو">
-                </div>
-                <span id="durationLabel" class="time-label">00:00</span>
+                </button>
             </div>
 
-            <!-- دکمه‌های کنترل پلیر -->
-            <div class="controls-row">
-                <div class="controls-group">
-                    <button id="playPauseBtn" type="button" class="pill-btn pill-btn-primary">▶ پخش</button>
-                    <button id="back10Btn" type="button" class="pill-btn">-10s</button>
-                    <button id="fwd10Btn" type="button" class="pill-btn">+10s</button>
-                    <button id="skipIntroBtn" type="button" class="pill-btn pill-btn-orange">+۸۵s تیتراژ</button>
-                    <button id="forceSyncBtn" type="button" class="pill-btn pill-btn-green">همگام‌سازی الان</button>
-                </div>
-
-                <div class="controls-group">
-                    <select id="speedSelect" class="speed-select" title="سرعت پخش">
-                        <option value="0.75">0.75x</option>
-                        <option value="1" selected>1x</option>
-                        <option value="1.25">1.25x</option>
-                        <option value="1.5">1.5x</option>
-                        <option value="2">2x</option>
-                    </select>
-
-                    <label class="pill-btn" style="cursor:pointer;" title="بارگذاری زیرنویس .srt یا .vtt">
-                        زیرنویس
-                        <input id="subtitleFileInput" type="file" accept=".srt,.vtt" class="hidden">
-                    </label>
-
-                    <button id="fullscreenBtn" type="button" class="pill-btn" title="تمام‌صفحه">⛶</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- پنل کناری / پایینی با ۳ تب -->
-        <aside class="glass-card side-panel">
-            <div class="segmented-tabs" role="tablist">
-                <button type="button" class="seg-tab active" data-tab="source">لینک و فایل</button>
-                <button type="button" class="seg-tab" data-tab="chat">چت زنده</button>
-                <button type="button" class="seg-tab" data-tab="playlist">لیست پخش</button>
-            </div>
-
-            <!-- تب ۱: لینک و فایل -->
-            <div id="pane-source" class="tab-pane">
-                <div>
-                    <label for="videoUrlInput" class="field-label">لینک مستقیم ویدیو (MP4 / MKV x264 / WebM)</label>
-                    <div class="input-row">
-                        <input id="videoUrlInput" type="url" class="text-input" placeholder="https://example.com/anime.mp4" dir="ltr">
-                        <button id="loadUrlBtn" type="button" class="pill-btn pill-btn-primary">بارگذاری</button>
+            <div class="cc-bottom-row">
+                <div id="vVolumeSlider" class="v-slider-wrap" title="تنظیم صدا (بکشید)">
+                    <div id="vVolumeFill" class="v-slider-fill"></div>
+                    <div class="v-slider-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+                        </svg>
+                        <span id="vVolumePct" class="v-slider-pct">100%</span>
                     </div>
                 </div>
 
-                <div>
-                    <span class="field-label">انتخاب فایل ویدیو از حافظه دستگاه</span>
-                    <label class="file-drop-btn">
-                        <span>📁 انتخاب فایل محلی (MP4 / MKV)</span>
-                        <input id="localVideoInput" type="file" accept="video/*,.mkv" class="hidden">
-                    </label>
-                </div>
+                <div class="cc-circles-grid">
+                    <div class="circle-toggle-wrap">
+                        <button id="btnPip" type="button" class="circle-btn" title="تصویر در تصویر">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="4" width="20" height="16" rx="3"/>
+                                <rect x="11" y="11" width="9" height="7" rx="1.5" fill="currentColor"/>
+                            </svg>
+                        </button>
+                        <span class="circle-label">تصویر در تصویر</span>
+                    </div>
 
-                <div>
-                    <span class="field-label">ویدیوهای تست سریع (MP4 استاندارد)</span>
-                    <div class="sample-grid">
-                        <button type="button" class="pill-btn sample-btn" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4">تست Sintel</button>
-                        <button type="button" class="pill-btn sample-btn" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4">تست Big Buck Bunny</button>
+                    <div class="circle-toggle-wrap">
+                        <button id="btnPeerBuffer" type="button" class="circle-btn" title="توقف هنگام بافر دوست">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M10 9v6M14 9v6"/>
+                            </svg>
+                        </button>
+                        <span class="circle-label">توقف هنگام بافر دوست</span>
+                    </div>
+
+                    <div class="circle-toggle-wrap">
+                        <button id="btnNativeControls" type="button" class="circle-btn" title="کنترلر پیش‌فرض مرورگر">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="5" width="20" height="14" rx="3"/>
+                                <polygon points="10,9 15,12 10,15" fill="currentColor"/>
+                            </svg>
+                        </button>
+                        <span class="circle-label">کنترلر پیش‌فرض</span>
+                    </div>
+
+                    <div class="circle-toggle-wrap">
+                        <button id="btnClearStorage" type="button" class="circle-btn danger" title="پاک‌سازی حافظه">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="3 6 5 6 21 6"/>
+                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                                <path d="M10 11v6M14 11v6"/>
+                            </svg>
+                        </button>
+                        <span class="circle-label">پاک‌سازی حافظه</span>
                     </div>
                 </div>
-            </div>
-
-            <!-- تب ۲: چت زنده -->
-            <div id="pane-chat" class="tab-pane hidden">
-                <div id="chatMessages" class="chat-messages"></div>
-
-                <div class="emoji-bar" aria-label="واکنش سریع">
-                    <button type="button" class="emoji-btn" data-emoji="❤️">❤️</button>
-                    <button type="button" class="emoji-btn" data-emoji="😂">😂</button>
-                    <button type="button" class="emoji-btn" data-emoji="🔥">🔥</button>
-                    <button type="button" class="emoji-btn" data-emoji="😭">😭</button>
-                    <button type="button" class="emoji-btn" data-emoji="😱">😱</button>
-                    <button type="button" class="emoji-btn" data-emoji="👏">👏</button>
-                </div>
-
-                <form id="chatForm" class="input-row">
-                    <input id="chatInput" type="text" class="text-input" placeholder="پیامی بنویسید..." autocomplete="off">
-                    <button type="submit" class="pill-btn pill-btn-primary">ارسال</button>
-                </form>
-            </div>
-
-            <!-- تب ۳: لیست پخش -->
-            <div id="pane-playlist" class="tab-pane hidden">
-                <div class="input-row">
-                    <input id="plTitleInput" type="text" class="text-input" placeholder="نام قسمت (مثلاً قسمت ۲)">
-                </div>
-                <div class="input-row">
-                    <input id="plUrlInput" type="url" class="text-input" placeholder="لینک مستقیم قسمت" dir="ltr">
-                    <button id="addPlaylistBtn" type="button" class="pill-btn pill-btn-primary">افزودن</button>
-                </div>
-                <div id="playlistList" class="playlist-list"></div>
             </div>
         </aside>
-    </main>
+
+        <!-- بدنه اصلی -->
+        <main class="app-shell">
+            <section class="glass-card player-card">
+                <div id="videoStage" class="video-stage">
+                    <video id="videoPlayer" playsinline preload="metadata"></video>
+                    <div id="emojiLayer" class="emoji-layer"></div>
+
+                    <div class="video-overlays">
+                        <div class="overlay-top-stack">
+                            <div id="bufferingPill" class="overlay-pill pill-buffering hidden">در حال بافر...</div>
+                            <div id="codecBanner" class="codec-banner hidden">
+                                <span>⚠️ مرورگر گوشی تصویر کدک x265 / 10-bit MKV را پشتیبانی نمی‌کند. لطفاً نسخه MP4 یا x264 امتحان کنید.</span>
+                                <button id="dismissCodecBtn" type="button" style="color:#fff;font-weight:800;padding:2px 6px;">✕</button>
+                            </div>
+                        </div>
+                        <button id="unmutePill" type="button" class="overlay-pill pill-unmute hidden">🔊 پخش بی‌صدا شد — برای وصل صدا بزنید</button>
+                    </div>
+                </div>
+
+                <div class="seek-section">
+                    <span id="currentTimeLabel" class="time-label">00:00</span>
+                    <div class="seek-track-wrap">
+                        <div class="seek-track">
+                            <div id="seekFill" class="seek-fill"></div>
+                        </div>
+                        <input id="seekSlider" class="seek-input" type="range" min="0" max="100" step="0.1" value="0" aria-label="زمان ویدیو">
+                    </div>
+                    <span id="durationLabel" class="time-label">00:00</span>
+                </div>
+
+                <div class="controls-row">
+                    <div class="controls-group">
+                        <button id="playPauseBtn" type="button" class="pill-btn pill-btn-primary">▶ پخش</button>
+                        <button id="back10Btn" type="button" class="pill-btn">-10s</button>
+                        <button id="fwd10Btn" type="button" class="pill-btn">+10s</button>
+                        <button id="skipIntroBtn" type="button" class="pill-btn pill-btn-orange">+۸۵s تیتراژ</button>
+                        <button id="forceSyncBtn" type="button" class="pill-btn pill-btn-green">همگام‌سازی الان</button>
+                    </div>
+
+                    <div class="controls-group">
+                        <select id="speedSelect" class="speed-select" title="سرعت پخش">
+                            <option value="0.75">0.75x</option>
+                            <option value="1" selected>1x</option>
+                            <option value="1.25">1.25x</option>
+                            <option value="1.5">1.5x</option>
+                            <option value="2">2x</option>
+                        </select>
+
+                        <label class="pill-btn" style="cursor:pointer;" title="بارگذاری زیرنویس .srt یا .vtt">
+                            زیرنویس
+                            <input id="subtitleFileInput" type="file" accept=".srt,.vtt" class="hidden">
+                        </label>
+
+                        <button id="fullscreenBtn" type="button" class="pill-btn" title="تمام‌صفحه">⛶</button>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="glass-card side-panel">
+                <div class="segmented-tabs" role="tablist">
+                    <button type="button" class="seg-tab active" data-tab="source">لینک و فایل</button>
+                    <button type="button" class="seg-tab" data-tab="chat">چت زنده</button>
+                    <button type="button" class="seg-tab" data-tab="playlist">لیست پخش</button>
+                </div>
+
+                <div id="pane-source" class="tab-pane">
+                    <div>
+                        <label for="videoUrlInput" class="field-label">لینک مستقیم ویدیو (MP4 / MKV x264 / WebM)</label>
+                        <div class="input-row">
+                            <input id="videoUrlInput" type="url" class="text-input" placeholder="https://example.com/anime.mp4" dir="ltr">
+                            <button id="loadUrlBtn" type="button" class="pill-btn pill-btn-primary">بارگذاری</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="field-label">انتخاب فایل ویدیو از حافظه دستگاه</span>
+                        <label class="file-drop-btn">
+                            <span>📁 انتخاب فایل محلی (MP4 / MKV)</span>
+                            <input id="localVideoInput" type="file" accept="video/*,.mkv" class="hidden">
+                        </label>
+                    </div>
+
+                    <div>
+                        <span class="field-label">ویدیوهای تست سریع (MP4 استاندارد)</span>
+                        <div class="sample-grid">
+                            <button type="button" class="pill-btn sample-btn" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4">تست Sintel</button>
+                            <button type="button" class="pill-btn sample-btn" data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4">تست Big Buck Bunny</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="pane-chat" class="tab-pane hidden">
+                    <div id="chatMessages" class="chat-messages"></div>
+
+                    <div class="emoji-bar" aria-label="واکنش سریع">
+                        <button type="button" class="emoji-btn" data-emoji="❤️">❤️</button>
+                        <button type="button" class="emoji-btn" data-emoji="😂">😂</button>
+                        <button type="button" class="emoji-btn" data-emoji="🔥">🔥</button>
+                        <button type="button" class="emoji-btn" data-emoji="😭">😭</button>
+                        <button type="button" class="emoji-btn" data-emoji="😱">😱</button>
+                        <button type="button" class="emoji-btn" data-emoji="👏">👏</button>
+                    </div>
+
+                    <form id="chatForm" class="input-row">
+                        <input id="chatInput" type="text" class="text-input" placeholder="پیامی بنویسید..." autocomplete="off">
+                        <button type="submit" class="pill-btn pill-btn-primary">ارسال</button>
+                    </form>
+                </div>
+
+                <div id="pane-playlist" class="tab-pane hidden">
+                    <div class="input-row">
+                        <input id="plTitleInput" type="text" class="text-input" placeholder="نام قسمت (مثلاً قسمت ۲)">
+                    </div>
+                    <div class="input-row">
+                        <input id="plUrlInput" type="url" class="text-input" placeholder="لینک مستقیم قسمت" dir="ltr">
+                        <button id="addPlaylistBtn" type="button" class="pill-btn pill-btn-primary">افزودن</button>
+                    </div>
+                    <div id="playlistList" class="playlist-list"></div>
+                </div>
+            </aside>
+        </main>
+    </div>
 
     <!-- مودال اتاق و اتصال -->
     <div id="roomModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
@@ -1393,7 +1315,6 @@
                 <button type="button" class="seg-tab" data-rtab="manual">اتصال دستی بدون سرور</button>
             </div>
 
-            <!-- تب ۱ مودال: کد ۵ کاراکتری و لینک دعوت -->
             <div id="rtab-quick" class="tab-pane">
                 <div class="room-code-box">
                     <div>
@@ -1416,7 +1337,6 @@
                 </div>
             </div>
 
-            <!-- تب ۲ مودال: اتصال دستی WebRTC (AS1:) -->
             <div id="rtab-manual" class="tab-pane hidden">
                 <div>
                     <span class="field-label">۱. میزبان: ساخت کد دعوت (Offer)</span>
@@ -1453,7 +1373,7 @@
             'use strict';
 
             const $ = (id) => document.getElementById(id);
-            const STORAGE_KEY = 'anisync_hyper_v8_state';
+            const STORAGE_KEY = 'anisync_hyperos_v8_state';
             const MY_ID = 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
             const textEncoder = new TextEncoder();
             const textDecoder = new TextDecoder();
@@ -1462,7 +1382,6 @@
             const seekSlider = $('seekSlider');
             const seekFill = $('seekFill');
 
-            /* ==================== وضعیت مرکزی برنامه ==================== */
             const state = {
                 username: 'کاربر',
                 roomCode: '',
@@ -1642,7 +1561,7 @@
 
                         ws.onopen = () => {
                             const proto = this.encodeUtf8String('MQTT');
-                            const flags = new Uint8Array([0x04, 0x02, 0x00, 0x3c]); // v3.1.1, CleanSession, KeepAlive 60s
+                            const flags = new Uint8Array([0x04, 0x02, 0x00, 0x3c]);
                             const clientId = this.encodeUtf8String('as_' + MY_ID.slice(0, 14));
                             ws.send(this.buildPacket(0x10, [proto, flags, clientId]));
                         };
@@ -1712,11 +1631,11 @@
                         this.rxBuffer = this.rxBuffer.slice(pos + remLen);
                         const packetType = header >> 4;
 
-                        if (packetType === 2) { // CONNACK
+                        if (packetType === 2) {
                             if (payload.length >= 2 && payload[1] === 0) {
                                 onConnack();
                             }
-                        } else if (packetType === 3) { // PUBLISH
+                        } else if (packetType === 3) {
                             if (payload.length >= 2) {
                                 const topicLen = (payload[0] << 8) | payload[1];
                                 const qos = (header >> 1) & 0x03;
@@ -1758,7 +1677,7 @@
 
             const mqtt = new PureMqttClient();
 
-            /* ==================== ارسال و دریافت پیام‌های همگام‌سازی ==================== */
+            /* ==================== همگام‌سازی پخش ==================== */
             function broadcast(type, extra = {}) {
                 const payload = {
                     type,
@@ -1827,7 +1746,6 @@
                 applyExplicitSync(ps);
             }
 
-            /* اجرای فوری فرمان‌های صریح (هرگز با readyState < 3 بلاک نمی‌شود) */
             function applyExplicitSync(syncObj) {
                 if (!video.src) return;
                 if (video.readyState < 1) {
@@ -1861,7 +1779,6 @@
                 });
             }
 
-            /* همگام‌سازی نرم برای Heartbeat هر ۱۰ ثانیه */
             function applyDriftSync(targetTime, targetRate) {
                 if (!video.src || !Number.isFinite(targetTime)) return;
                 if (video.readyState < 3 || state.isDraggingSeek) return;
@@ -1957,43 +1874,17 @@
                         break;
                     }
 
-                    case 'PLAY': {
-                        const syncObj = {
-                            time: msg.time || 0,
-                            paused: false,
-                            rate: msg.rate || 1,
-                            sentAt: msg.sentAt || Date.now()
-                        };
-                        state.userPausedIntentionally = false;
-                        if (!ensureRemoteUrl(msg.url, syncObj) && video.src) {
-                            applyExplicitSync(syncObj);
-                        }
-                        showToast(`${msg.senderName || 'دوستتان'} پخش کرد`, 'info');
-                        break;
-                    }
-
-                    case 'PAUSE': {
-                        const syncObj = {
-                            time: msg.time || 0,
-                            paused: true,
-                            rate: msg.rate || 1,
-                            sentAt: msg.sentAt || Date.now()
-                        };
-                        state.userPausedIntentionally = true;
-                        if (!ensureRemoteUrl(msg.url, syncObj) && video.src) {
-                            applyExplicitSync(syncObj);
-                        }
-                        showToast(`${msg.senderName || 'دوستتان'} متوقف کرد`, 'info');
-                        break;
-                    }
-
+                    case 'PLAY':
+                    case 'PAUSE':
                     case 'SEEK': {
                         const syncObj = {
                             time: msg.time || 0,
-                            paused: typeof msg.paused === 'boolean' ? msg.paused : video.paused,
-                            rate: msg.rate || video.playbackRate || 1,
+                            paused: msg.type === 'PAUSE' ? true : (msg.type === 'PLAY' ? false : Boolean(msg.paused)),
+                            rate: msg.rate || 1,
                             sentAt: msg.sentAt || Date.now()
                         };
+                        if (msg.type === 'PLAY') state.userPausedIntentionally = false;
+                        if (msg.type === 'PAUSE') state.userPausedIntentionally = true;
                         if (!ensureRemoteUrl(msg.url, syncObj) && video.src) {
                             applyExplicitSync(syncObj);
                         }
@@ -2039,7 +1930,7 @@
                 }
             }
 
-            /* ==================== مدیریت اتاق (MQTT + BroadcastChannel) ==================== */
+            /* ==================== مدیریت اتاق ==================== */
             function joinRoom(code, fromUrl = false) {
                 const clean = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
                 if (clean.length < 3) {
@@ -2055,7 +1946,7 @@
 
                 if (bc) { try { bc.close(); } catch (_) {} }
                 if (typeof BroadcastChannel !== 'undefined') {
-                    bc = new BroadcastChannel('anisync_hyper_v8_' + clean);
+                    bc = new BroadcastChannel('anisync_hyperos_v8_' + clean);
                     bc.onmessage = (ev) => handleIncomingRaw(ev.data);
                 }
 
@@ -2073,7 +1964,7 @@
                         }, 1600);
                     }
                 };
-                mqtt.connect('anisync_hyper_v8/' + clean);
+                mqtt.connect('anisync_hyperos_v8/' + clean);
 
                 setTimeout(() => {
                     broadcast('HELLO');
@@ -2178,7 +2069,7 @@
                     await pc.setLocalDescription(offer);
                     await waitIceComplete(pc);
                     $('rtcOfferOut').value = encodeSignal(pc.localDescription);
-                    showToast('کد دعوت ساخته شد. آن را برای دوستتان بفرستید.', 'success');
+                    showToast('کد دعوت ساخته شد.', 'success');
                 } catch (_) {
                     showToast('خطا در ساخت کد دعوت.', 'error');
                 }
@@ -2198,9 +2089,9 @@
                     await pc.setLocalDescription(answer);
                     await waitIceComplete(pc);
                     $('rtcAnswerOut').value = encodeSignal(pc.localDescription);
-                    showToast('کد پاسخ ساخته شد. برای میزبان بفرستید.', 'success');
+                    showToast('کد پاسخ ساخته شد.', 'success');
                 } catch (_) {
-                    showToast('کد دعوت نامعتبر است. مطمئن شوید کد کامل را کپی کرده‌اید.', 'error');
+                    showToast('کد دعوت نامعتبر است.', 'error');
                 }
             });
 
@@ -2220,7 +2111,7 @@
                 }
             });
 
-            /* ==================== بارگذاری ویدیو، زیرنویس و کنترلر ==================== */
+            /* ==================== ویدیو، زیرنویس و کنترلر ==================== */
             function loadVideoSource(url, broadcastToPeer = true, startTime = 0) {
                 if (!url) return;
                 state.videoUrl = url;
@@ -2286,7 +2177,7 @@
                     const vtt = file.name.toLowerCase().endsWith('.vtt') ? text : srtToVtt(text);
                     applySubtitleVtt(vtt);
                     broadcast('SUBTITLE', { vttText: vtt });
-                    showToast('زیرنویس بارگذاری و برای دوستتان ارسال شد.', 'success');
+                    showToast('زیرنویس بارگذاری شد.', 'success');
                 };
                 reader.readAsArrayBuffer(file);
                 ev.target.value = '';
@@ -2307,7 +2198,6 @@
                 seekFill.style.width = pct + '%';
             }
 
-            /* رویدادهای تگ ویدیو */
             video.addEventListener('timeupdate', updateSeekVisual);
             video.addEventListener('loadedmetadata', () => {
                 updateSeekVisual();
@@ -2365,7 +2255,6 @@
                 $('bufferingPill').classList.add('hidden');
             });
 
-            /* کنترلر نوار زمان (جدا از timeupdate هنگام کشیدن) */
             const startDrag = () => { state.isDraggingSeek = true; };
             const onDragInput = () => {
                 const pct = Number(seekSlider.value);
@@ -2391,7 +2280,6 @@
             seekSlider.addEventListener('touchend', endDrag);
             seekSlider.addEventListener('change', endDrag);
 
-            /* دکمه‌های کنترل پلیر */
             $('playPauseBtn').addEventListener('click', () => {
                 if (!video.src) {
                     showToast('ابتدا لینک یا فایل ویدیو را بارگذاری کنید.', 'warning');
@@ -2424,10 +2312,10 @@
             $('forceSyncBtn').addEventListener('click', () => {
                 if (video.src) {
                     broadcast('STATE_SYNC', { playlist: state.playlist });
-                    showToast('وضعیت ویدیو برای دوستتان ارسال شد!', 'success');
+                    showToast('وضعیت ویدیو ارسال شد!', 'success');
                 } else {
                     broadcast('REQUEST_STATE');
-                    showToast('درخواست دریافت ویدیو از دوستتان ارسال شد.', 'info');
+                    showToast('درخواست وضعیت ارسال شد.', 'info');
                 }
             });
 
@@ -2455,7 +2343,7 @@
                 }
             });
 
-            /* ==================== مرکز کنترل کشویی HyperOS ==================== */
+            /* ==================== مرکز کنترل HyperOS ==================== */
             function toggleControlCenter(force) {
                 const drawer = $('ccDrawer');
                 const backdrop = $('ccBackdrop');
@@ -2483,8 +2371,7 @@
             let draggingVol = false;
             const updateVolFromPointer = (clientY) => {
                 const rect = volEl.getBoundingClientRect();
-                const ratio = 1 - ((clientY - rect.top) / rect.height);
-                setVolume(ratio);
+                setVolume(1 - ((clientY - rect.top) / rect.height));
             };
             volEl.addEventListener('pointerdown', (e) => {
                 draggingVol = true;
@@ -2537,7 +2424,7 @@
                 window.location.href = window.location.pathname;
             });
 
-            /* ==================== تب‌های پنل کناری و مودال ==================== */
+            /* ==================== تب‌ها و مودال ==================== */
             document.querySelectorAll('[data-tab]').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     const target = btn.getAttribute('data-tab');
@@ -2571,16 +2458,12 @@
             });
 
             $('copyInviteLinkBtn').addEventListener('click', () => {
-                if (!state.roomCode) {
-                    joinRoom(generateRoomCode(), false);
-                }
+                if (!state.roomCode) joinRoom(generateRoomCode(), false);
                 const link = `${window.location.origin}${window.location.pathname}?room=${state.roomCode}`;
-                if (copyText(link)) {
-                    showToast('لینک دعوت کپی شد! برای دوستتان بفرستید.', 'success');
-                }
+                if (copyText(link)) showToast('لینک دعوت کپی شد!', 'success');
             });
 
-            /* ==================== لینک، فایل محلی، چت و لیست پخش ==================== */
+            /* ==================== منبع، چت و لیست پخش ==================== */
             $('loadUrlBtn').addEventListener('click', () => {
                 const url = $('videoUrlInput').value.trim();
                 if (!url) return showToast('لطفاً لینک ویدیو را وارد کنید.', 'warning');
@@ -2590,16 +2473,13 @@
             $('localVideoInput').addEventListener('change', (ev) => {
                 const file = ev.target.files && ev.target.files[0];
                 if (!file) return;
-                const blobUrl = URL.createObjectURL(file);
-                loadVideoSource(blobUrl, false, 0);
+                loadVideoSource(URL.createObjectURL(file), false, 0);
                 showToast('فایل محلی بارگذاری شد.', 'success');
                 ev.target.value = '';
             });
 
             document.querySelectorAll('.sample-btn').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    loadVideoSource(btn.getAttribute('data-url'), true, 0);
-                });
+                btn.addEventListener('click', () => loadVideoSource(btn.getAttribute('data-url'), true, 0));
             });
 
             function addChatMessage(sender, text, isSystem = false, isSelf = false) {
@@ -2706,7 +2586,7 @@
                 broadcast('PLAYLIST_UPDATE', { playlist: state.playlist });
             });
 
-            /* ==================== Wake Lock & Persistence ==================== */
+            /* ==================== Wake Lock و ذخیره‌سازی ==================== */
             async function requestWakeLock() {
                 try {
                     if ('wakeLock' in navigator && !state.wakeLock) {
@@ -2759,9 +2639,30 @@
                 saveState();
             });
 
+            /* ==================== چرخش پیوسته پس‌زمینه HyperOS ==================== */
+            function startAuroraWheel() {
+                const wheel = $('auroraWheel');
+                if (!wheel) return;
+                let angle = 0;
+                let lastTime = performance.now();
+
+                function tick(now) {
+                    const dt = Math.min(0.05, (now - lastTime) / 1000);
+                    lastTime = now;
+                    angle = (angle + dt * 18) % 360;
+                    const scale = 1.04 + Math.sin(angle * Math.PI / 180) * 0.04;
+                    wheel.style.transform = `rotate(${angle.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+                    requestAnimationFrame(tick);
+                }
+
+                requestAnimationFrame(tick);
+            }
+
             /* ==================== راه‌اندازی اولیه ==================== */
             function init() {
+                startAuroraWheel();
                 loadSavedState();
+
                 $('usernameInput').value = state.username;
                 $('tileMeetBtn').classList.toggle('active-green', state.meetMode);
                 $('tileMeetSub').textContent = state.meetMode ? 'فعال' : 'غیرفعال';
@@ -2787,7 +2688,6 @@
                     loadVideoSource(state.videoUrl, false, state.savedTime || 0);
                 }
 
-                // ذخیره زمان پخش هر ۳ ثانیه
                 setInterval(() => {
                     if (video.src && !video.paused && Number.isFinite(video.currentTime)) {
                         state.savedTime = video.currentTime;
@@ -2795,7 +2695,6 @@
                     }
                 }, 3000);
 
-                // ارسال Heartbeat هر ۱۰ ثانیه برای همگام‌سازی نرم
                 setInterval(() => {
                     if (state.roomCode || (rtcChannel && rtcChannel.readyState === 'open')) {
                         broadcast('HEARTBEAT');
@@ -2804,7 +2703,7 @@
                 }, 10000);
             }
 
-            window.addEventListener('load', init);
+            init();
         })();
     </script>
 </body>
