@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>انی‌سینک (AniSync) | تماشای همزمان انیمه</title>
+
+    <!-- فونت فارسی وزیرمتن -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                    },
+                    colors: {
+                        cinema: {
+                            bg: '#0b0d17',
+                            card: 'rgba(19, 23, 38, 0.72)',
+                            border: 'rgba(139, 92, 246, 0.18)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- HLS.js برای پخش استریم‌های m3u8 -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+    <style>
+        * {
+            font-family: 'Vazirmatn', sans-serif;
+        }
+
+        body {
+            background-color: #0b0d17;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(236, 72, 153, 0.12) 0%, transparent 45%);
+            background-attachment: fixed;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+
+        /* افکت شیشه‌ای (Glassmorphism) */
+        .glass {
+            background: rgba(17, 21, 36, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-strong {
+            background: rgba(15, 18, 32, 0.88);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(139, 92, 246, 0.22);
+        }
+
+        /* اسکرول‌بار سفارشی */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.4);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, 0.45);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(139, 92, 246, 0.75);
+        }
+
+        /* استایل نوار پیشرفت ویدیو و صدا */
+        input[type="range"].media-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            height: 6px;
+            outline: none;
+            cursor: pointer;
+            transition: height 0.15s ease;
+        }
+        input[type="range"].media-slider:hover {
+            height: 8px;
+        }
+        input[type="range"].media-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #ec4899;
+            box-shadow: 0 0 10px rgba(236, 72, 153, 0.8);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].media-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+        }
+
+        /* انیمیشن ایموجی‌های شناور روی ویدیو */
+        @keyframes floatUpFade {
+            0% {
+                transform: translateY(0) scale(0.7) rotate(0deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: 1;
+                transform: translateY(-25px) scale(1.2) rotate(-6deg);
+            }
+            75% {
+                opacity: 0.9;
+                transform: translateY(-160px) scale(1) rotate(8deg);
+            }
+            100% {
+                transform: translateY(-230px) scale(0.85) rotate(-4deg);
+                opacity: 0;
+            }
+        }
+
+        .floating-emoji {
+            position: absolute;
+            bottom: 70px;
+            font-size: 2.2rem;
+            pointer-events: none;
+            user-select: none;
+            animation: floatUpFade 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
+            z-index: 35;
+        }
+
+        /* نمایش کنترل‌های پلیر هنگام هاور */
+        .player-container:hover .player-controls,
+        .player-container.controls-visible .player-controls {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .player-controls {
+            opacity: 0;
+            transform: translateY(8px);
+            transition: all 0.25s ease;
+        }
+
+        /* تمام‌صفحه */
+        .player-container:fullscreen {
+            border-radius: 0;
+            width: 100vw;
+            height: 100vh;
+        }
+        .player-container:fullscreen video,
+        .player-container:fullscreen #yt-player-wrapper {
+            height: 100%;
+        }
+
+        /* انیمیشن نوتیفیکیشن */
+        @keyframes slideInToast {
+            from { opacity: 0; transform: translateY(-14px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .toast-item {
+            animation: slideInToast 0.25s ease forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-violet-500/40 selection:text-white">
+
+    <!-- کانتینر پیام‌های Toast (جایگزین alert) -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-full max-w-md px-4 pointer-events-none"></div>
+
+    <!-- ==================== صفحه لابی (ورود / ساخت اتاق) ==================== -->
+    <main id="lobby-view" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-lg glass-strong rounded-3xl p-6 sm:p-8 shadow-2xl shadow-violet-950/40 relative overflow-hidden">
+            <!-- افکت نوری پس‌زمینه کارت -->
+            <div class="absolute -top-24 -right-24 w-48 h-48 bg-violet-600/25 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-pink-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- لوگو و عنوان -->
+            <div class="text-center mb-8 relative z-10">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-600 to-pink-500 shadow-lg shadow-violet-600/30 mb-4">
+                    <i class="fa-solid fa-play text-2xl text-white ml-0.5"></i>
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-l from-violet-400 via-fuchsia-400 to-pink-400 bg-clip-text text-transparent">
+                    انی‌سینک
+                </h1>
+                <p class="text-slate-400 text-sm sm:text-base mt-2">
+                    تماشای همزمان انیمه با دوستان، کاملاً هماهنگ و بدون تاخیر
+                </p>
+            </div>
+
+            <!-- وضعیت اتصال -->
+            <div id="auth-status-banner" class="mb-5 hidden items-center justify-center gap-2 text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl py-2 px-3">
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                <span>در حال برقراری ارتباط با سرور همگام‌سازی...</span>
+            </div>
+
+            <!-- فرم نام کاربری -->
+            <div class="space-y-5 relative z-10">
+                <div>
+                    <label for="username-input" class="block text-sm font-medium text-slate-300 mb-2">
+                        نام نمایشی شما
+                    </label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user-astronaut absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input
+                            id="username-input"
+                            type="text"
+                            maxlength="24"
+                            placeholder="مثلاً: سارا، علی، اوتاکو..."
+                            class="w-full bg-slate-900/80 border border-slate-700/80 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/30 rounded-2xl py-3.5 pr-11 pl-4 text-white placeholder-slate-500 outline-none transition"
+                        >
+                    </div>
+                </div>
+
+                <!-- تب‌های ساخت اتاق / ورود به اتاق -->
+                <div class="grid grid-cols-2 gap-2 p-1 bg-slate-900/80 rounded-2xl border border-slate-800">
+                    <button id="tab-create-btn" type="button" class="py-2.5 rounded-xl text-sm font-semibold transition bg-gradient-to-l from-violet-600 to-pink-600 text-white shadow-md">
+                        ساخت اتاق جدید
+                    </button>
+                    <button id="tab-join-btn" type="button" class="py-2.5 rounded-xl text-sm font-semibold transition text-slate-400 hover:text-white">
+                        ورود به اتاق
+                    </button>
+                </div>
+
+                <!-- بخش ساخت اتاق -->
+                <div id="create-room-panel" class="space-y-4">
+                    <p class="text-xs text-slate-400 leading-relaxed text-center">
+                        یک اتاق اختصاصی بسازید و کد یا لینک دعوت آن را برای دوست خود بفرستید تا همزمان انیمه تماشا کنید.
+                    </p>
+                    <button
+                        id="create-room-btn"
+                        type="button"
+                        class="w-full py-3.5 rounded-2xl font-bold text-white bg-gradient-to-l from-violet-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 shadow-lg shadow-violet-600/25 active:scale-[0.98] transition flex items-center justify-center gap-2"
+                    >
+                        <i class="fa-solid fa-plus-circle"></i>
+                        <span>ساخت اتاق و شروع تماشا</span>
+                    </button>
+                </div>
+
+                <!-- بخش ورود به اتاق -->
+                <div id="join-room-panel" class="hidden space-y-4">
+                    <div>
+                        <label for="room-code-input" class="block text-sm font-medium text-slate-300 mb-2">
+                            کد ۶ کاراکتری اتاق
+                        </label>
+                        <input
+                            id="room-code-input"
+                            type="text"
+                            maxlength="6"
+                            dir="ltr"
+                            placeholder="مثلاً: A7K9P2"
+                            class="w-full bg-slate-900/80 border border-slate-700/80 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/30 rounded-2xl py-3.5 px-4 text-center text-lg font-bold tracking-[0.35em] uppercase text-white placeholder-slate-600 outline-none transition"
+                        >
+                    </div>
+                    <button
+                        id="join-room-btn"
+                        type="button"
+                        class="w-full py-3.5 rounded-2xl font-bold text-white bg-gradient-to-l from-pink-600 to-violet-600 hover:from-pink-500 hover:to-violet-500 shadow-lg shadow-pink-600/25 active:scale-[0.98] transition flex items-center justify-center gap-2"
+                    >
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>ورود به اتاق</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ویژگی‌های کوتاه -->
+            <div class="mt-8 pt-6 border-t border-slate-800/80 grid grid-cols-3 gap-2 text-center text-xs text-slate-400">
+                <div class="flex flex-col items-center gap-1.5">
+                    <i class="fa-solid fa-bolt text-violet-400 text-base"></i>
+                    <span>همگام‌سازی لحظه‌ای</span>
+                </div>
+                <div class="flex flex-col items-center gap-1.5">
+                    <i class="fa-solid fa-film text-pink-400 text-base"></i>
+                    <span>لینک مستقیم و یوتیوب</span>
+                </div>
+                <div class="flex flex-col items-center gap-1.5">
+                    <i class="fa-solid fa-comments text-fuchsia-400 text-base"></i>
+                    <span>چت زنده و ایموجی</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== صفحه اتاق تماشا ==================== -->
+    <div id="room-view" class="hidden flex-1 flex flex-col min-h-screen">
+
+        <!-- نوار بالای اتاق -->
+        <header class="glass sticky top-0 z-30 border-b border-slate-800/80 px-3 sm:px-6 py-3">
+            <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+                <!-- لوگو و کد اتاق -->
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-pink-500 flex items-center justify-center shadow-md">
+                            <i class="fa-solid fa-play text-sm text-white ml-0.5"></i>
+                        </div>
+                        <span class="font-extrabold text-lg hidden sm:inline bg-gradient-to-l from-violet-400 to-pink-400 bg-clip-text text-transparent">انی‌سینک</span>
+                    </div>
+
+                    <div class="h-6 w-px bg-slate-800 hidden sm:block"></div>
+
+                    <!-- نشانگر کد اتاق -->
+                    <div class="flex items-center gap-1.5 bg-slate-900/90 border border-violet-500/30 rounded-xl px-3 py-1.5">
+                        <span class="text-xs text-slate-400">کد اتاق:</span>
+                        <span id="display-room-code" dir="ltr" class="font-mono font-bold text-sm text-violet-300 tracking-widest">------</span>
+                        <button id="copy-code-btn" title="کپی کد اتاق" class="mr-1 text-slate-400 hover:text-white transition p-1">
+                            <i class="fa-regular fa-copy text-xs"></i>
+                        </button>
+                    </div>
+
+                    <!-- دکمه کپی لینک دعوت -->
+                    <button id="copy-invite-btn" class="flex items-center gap-1.5 bg-violet-600/20 hover:bg-violet-600/35 border border-violet-500/30 text-violet-200 text-xs font-medium px-3 py-2 rounded-xl transition">
+                        <i class="fa-solid fa-link"></i>
+                        <span class="hidden md:inline">کپی لینک دعوت</span>
+                    </button>
+                </div>
+
+                <!-- دکمه‌های سمت چپ هدر -->
+                <div class="flex items-center gap-2">
+                    <!-- تعداد حاضرین -->
+                    <div class="flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium px-3 py-2 rounded-xl">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="online-count">1</span>
+                        <span class="hidden sm:inline">نفر آنلاین</span>
+                    </div>
+
+                    <!-- دکمه نمایش/مخفی کردن سایدبار در دسکتاپ -->
+                    <button id="toggle-sidebar-btn" title="باز/بسته کردن چت" class="hidden lg:flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition">
+                        <i class="fa-solid fa-table-columns"></i>
+                    </button>
+
+                    <!-- خروج از اتاق -->
+                    <button id="leave-room-btn" class="flex items-center gap-1.5 bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/30 text-rose-300 text-xs font-medium px-3 py-2 rounded-xl transition">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        <span class="hidden sm:inline">خروج</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- بخش اصلی اتاق -->
+        <div class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 flex flex-col lg:flex-row gap-5">
+
+            <!-- ستون ویدیو و کنترل‌ها -->
+            <section class="flex-1 flex flex-col gap-4 min-w-0">
+
+                <!-- نوار بارگذاری لینک ویدیو -->
+                <div class="glass rounded-2xl p-3 sm:p-4 space-y-3">
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-link absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input
+                                id="video-url-input"
+                                type="url"
+                                dir="ltr"
+                                placeholder="لینک مستقیم انیمه (MP4 / M3U8) یا لینک یوتیوب را اینجا وارد کنید..."
+                                class="w-full bg-slate-900/90 border border-slate-700/80 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/25 rounded-xl py-2.5 pr-10 pl-3 text-sm text-white placeholder-slate-500 outline-none transition text-left"
+                            >
+                        </div>
+                        <button
+                            id="load-video-btn"
+                            type="button"
+                            class="px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-gradient-to-l from-violet-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 shadow-md shadow-violet-600/20 active:scale-[0.98] transition flex items-center justify-center gap-2 shrink-0"
+                        >
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>بارگذاری و پخش</span>
+                        </button>
+                    </div>
+
+                    <!-- ویدیوهای تستی آماده + راهنما -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-slate-400 ml-1">ویدیوهای تستی آماده:</span>
+                            <button type="button" data-sample-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" data-sample-title="انیمیشن Big Buck Bunny" class="sample-video-btn bg-slate-800/90 hover:bg-violet-600/30 border border-slate-700 hover:border-violet-500/40 text-slate-200 px-2.5 py-1 rounded-lg transition">
+                                🐰 Big Buck Bunny
+                            </button>
+                            <button type="button" data-sample-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4" data-sample-title="انیمیشن فانتزی Sintel" class="sample-video-btn bg-slate-800/90 hover:bg-pink-600/30 border border-slate-700 hover:border-pink-500/40 text-slate-200 px-2.5 py-1 rounded-lg transition">
+                                🐉 انیمیشن Sintel
+                            </button>
+                            <button type="button" data-sample-url="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" data-sample-title="تست استریم HLS" class="sample-video-btn bg-slate-800/90 hover:bg-fuchsia-600/30 border border-slate-700 hover:border-fuchsia-500/40 text-slate-200 px-2.5 py-1 rounded-lg transition">
+                                📡 تست استریم M3U8
+                            </button>
+                        </div>
+
+                        <!-- راهنمای کوتاه -->
+                        <div class="relative group">
+                            <button type="button" class="text-slate-400 hover:text-violet-300 flex items-center gap-1 transition">
+                                <i class="fa-solid fa-circle-info"></i>
+                                <span>راهنمای لینک‌ها</span>
+                            </button>
+                            <div class="hidden group-hover:block absolute left-0 top-6 z-40 w-72 p-3 rounded-xl glass-strong text-slate-300 text-xs leading-relaxed shadow-xl">
+                                بهترین نتیجه با <strong>لینک‌های دانلود مستقیم (MP4 / WebM / M3U8)</strong> یا <strong>لینک یوتیوب</strong> حاصل می‌شود. اگر سرور میزبان اجازه پخش از سایت دیگر (CORS) را مسدود کرده باشد، خطای مربوطه نمایش داده خواهد شد.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- محفظه پخش‌کننده ویدیو -->
+                <div id="player-container" class="player-container controls-visible relative w-full aspect-video bg-black rounded-2xl overflow-hidden shadow-2xl shadow-black/60 border border-slate-800/90 select-none">
+
+                    <!-- تگ ویدیو HTML5 (برای MP4 / WebM / HLS) -->
+                    <video id="html5-player" class="w-full h-full object-contain hidden" playsinline crossorigin="anonymous"></video>
+
+                    <!-- محفظه پخش‌کننده یوتیوب -->
+                    <div id="yt-player-wrapper" class="w-full h-full hidden pointer-events-none">
+                        <div id="yt-player" class="w-full h-full"></div>
+                    </div>
+
+                    <!-- لایه کلیک روی ویدیو برای Play/Pause -->
+                    <div id="video-click-layer" class="hidden absolute inset-0 z-10 cursor-pointer"></div>
+
+                    <!-- حالت خالی (وقتی هنوز ویدیویی بارگذاری نشده) -->
+                    <div id="empty-player-state" class="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-slate-900/90 to-cinema-bg">
+                        <div class="w-20 h-20 rounded-3xl bg-violet-600/15 border border-violet-500/30 flex items-center justify-center mb-4">
+                            <i class="fa-solid fa-clapperboard text-3xl text-violet-400"></i>
+                        </div>
+                        <h2 class="text-lg sm:text-xl font-bold text-white mb-2">هنوز ویدیویی بارگذاری نشده است</h2>
+                        <p class="text-xs sm:text-sm text-slate-400 max-w-md leading-relaxed">
+                            لینک مستقیم انیمه یا لینک یوتیوب را در کادر بالا وارد کنید یا یکی از ویدیوهای تستی آماده را برای آزمایش همگام‌سازی انتخاب کنید.
+                        </p>
+                    </div>
+
+                    <!-- لایه رفع محدودیت Autoplay مرورگر -->
+                    <div id="autoplay-overlay" class="hidden absolute inset-0 z-30 bg-black/75 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+                        <button id="unlock-autoplay-btn" type="button" class="px-6 py-4 rounded-2xl bg-gradient-to-l from-violet-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 text-white font-bold text-base shadow-xl shadow-violet-600/40 flex items-center gap-3 active:scale-95 transition">
+                            <i class="fa-solid fa-volume-high text-xl"></i>
+                            <span>برای همگام‌سازی صدا و تصویر کلیک کنید</span>
+                        </button>
+                        <p class="text-xs text-slate-300 mt-3">مرورگر شما پخش خودکار با صدا را محدود کرده است.</p>
+                    </div>
+
+                    <!-- لایه نمایش خطای بارگذاری ویدیو -->
+                    <div id="player-error-overlay" class="hidden absolute inset-0 z-30 bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
+                        <div class="w-14 h-14 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center mb-3">
+                            <i class="fa-solid fa-triangle-exclamation text-2xl text-rose-400"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-rose-300 mb-1">خطا در بارگذاری ویدیو</h3>
+                        <p id="player-error-msg" class="text-xs sm:text-sm text-slate-300 max-w-md leading-relaxed mb-4">
+                            امکان پخش این لینک وجود ندارد. ممکن است سرور میزبان دسترسی (CORS) را مسدود کرده باشد یا لینک معتبر نباشد.
+                        </p>
+                        <button id="dismiss-error-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-white transition">
+                            بستن پیام
+                        </button>
+                    </div>
+
+                    <!-- اعلان اکشن‌های همگام‌سازی روی ویدیو -->
+                    <div id="sync-action-badge" class="hidden absolute top-4 right-4 z-30 glass-strong px-3.5 py-2 rounded-xl text-xs font-medium text-white flex items-center gap-2 shadow-lg pointer-events-none">
+                        <i class="fa-solid fa-satellite-dish text-violet-400"></i>
+                        <span id="sync-action-text">همگام‌سازی انجام شد</span>
+                    </div>
+
+                    <!-- لایه ایموجی‌های شناور -->
+                    <div id="reactions-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-30"></div>
+
+                    <!-- نوار کنترل سفارشی پلیر (جهت LTR برای تجربه استاندارد نوار زمان) -->
+                    <div id="player-controls" dir="ltr" class="player-controls absolute bottom-0 inset-x-0 z-20 bg-gradient-to-t from-black/95 via-black/70 to-transparent pt-10 pb-3 px-3 sm:px-4">
+                        <!-- نوار زمان (Seek Bar) -->
+                        <div class="flex items-center gap-3 mb-2.5">
+                            <span id="current-time-display" class="text-xs font-mono text-slate-200 min-w-[44px]">00:00</span>
+                            <input id="seek-slider" type="range" min="0" max="100" value="0" step="0.1" class="media-slider flex-1">
+                            <span id="duration-display" class="text-xs font-mono text-slate-400 min-w-[44px] text-right">00:00</span>
+                        </div>
+
+                        <!-- دکمه‌های کنترل -->
+                        <div class="flex items-center justify-between gap-2">
+                            <!-- سمت چپ: پخش/توقف، صدا -->
+                            <div class="flex items-center gap-2 sm:gap-3">
+                                <button id="play-pause-btn" type="button" title="پخش / توقف" class="w-9 h-9 rounded-xl bg-violet-600 hover:bg-violet-500 text-white flex items-center justify-center transition shadow-md">
+                                    <i id="play-pause-icon" class="fa-solid fa-play text-sm"></i>
+                                </button>
+
+                                <!-- کنترل صدا -->
+                                <div class="flex items-center gap-2 group/vol">
+                                    <button id="mute-btn" type="button" title="قطع/وصل صدا" class="text-slate-200 hover:text-white w-7 h-7 flex items-center justify-center transition">
+                                        <i id="volume-icon" class="fa-solid fa-volume-high text-sm"></i>
+                                    </button>
+                                    <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="1" class="media-slider w-16 sm:w-24">
+                                </div>
+                            </div>
+
+                            <!-- سمت راست: سرعت، همگام‌سازی مجدد، تمام‌صفحه -->
+                            <div class="flex items-center gap-2">
+                                <!-- انتخاب سرعت پخش -->
+                                <select id="speed-select" title="سرعت پخش" class="bg-slate-900/90 border border-slate-700 text-slate-200 text-xs font-mono rounded-lg px-2 py-1.5 outline-none focus:border-violet-500 cursor-pointer">
+                                    <option value="0.5">0.5x</option>
+                                    <option value="0.75">0.75x</option>
+                                    <option value="1" selected>1x</option>
+                                    <option value="1.25">1.25x</option>
+                                    <option value="1.5">1.5x</option>
+                                    <option value="2">2x</option>
+                                </select>
+
+                                <!-- دکمه همگام‌سازی مجدد -->
+                                <button id="resync-btn" type="button" title="همگام‌سازی مجدد با اتاق" class="flex items-center gap-1.5 bg-slate-800/90 hover:bg-violet-600/40 border border-slate-700 text-slate-200 text-xs px-2.5 py-1.5 rounded-lg transition">
+                                    <i class="fa-solid fa-arrows-rotate"></i>
+                                    <span class="hidden sm:inline font-sans">همگام‌سازی</span>
+                                </button>
+
+                                <!-- دکمه تمام‌صفحه -->
+                                <button id="fullscreen-btn" type="button" title="تمام‌صفحه" class="w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition">
+                                    <i id="fullscreen-icon" class="fa-solid fa-expand text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- نوار واکنش‌های سریع (ایموجی) -->
+                <div class="glass rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+                    <span class="text-xs text-slate-400 font-medium">واکنش سریع روی صفحه:</span>
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <button type="button" data-emoji="🔥" class="reaction-btn text-xl sm:text-2xl hover:scale-125 active:scale-95 transition p-1.5 rounded-xl hover:bg-white/5">🔥</button>
+                        <button type="button" data-emoji="😂" class="reaction-btn text-xl sm:text-2xl hover:scale-125 active:scale-95 transition p-1.5 rounded-xl hover:bg-white/5">😂</button>
+                        <button type="button" data-emoji="😭" class="reaction-btn text-xl sm:text-2xl hover:scale-125 active:scale-95 transition p-1.5 rounded-xl hover:bg-white/5">😭</button>
+                        <button type="button" data-emoji="❤️" class="reaction-btn text-xl sm:text-2xl hover:scale-125 active:scale-95 transition p-1.5 rounded-xl hover:bg-white/5">❤️</button>
+                        <button type="button" data-emoji="😮" class="reaction-btn text-xl sm:text-2xl hover:scale-125 active:scale-95 transition p-1.5 rounded-xl hover:bg-white/5">😮</button>
+                        <button type="button" data-emoji="👏" class="reaction-btn text-xl sm:text-2xl hover:scale-125 active:scale-95 transition p-1.5 rounded-xl hover:bg-white/5">👏</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- سایدبار (چت زنده، لیست پخش، حاضرین) -->
+            <aside id="room-sidebar" class="w-full lg:w-80 xl:w-96 glass rounded-2xl flex flex-col overflow-hidden h-[480px] lg:h-[calc(100vh-115px)] lg:sticky lg:top-20 shrink-0 transition-all">
+
+                <!-- تب‌های سایدبار -->
+                <div class="grid grid-cols-3 border-b border-slate-800/90 p-1.5 gap-1 bg-slate-900/50">
+                    <button type="button" data-sidebar-tab="chat" class="sidebar-tab-btn py-2 rounded-xl text-xs font-semibold transition bg-violet-600 text-white flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-comments"></i>
+                        <span>چت زنده</span>
+                    </button>
+                    <button type="button" data-sidebar-tab="queue" class="sidebar-tab-btn py-2 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-list-ol"></i>
+                        <span>لیست پخش</span>
+                        <span id="queue-badge" class="hidden bg-pink-500 text-white text-[10px] px-1.5 rounded-full">0</span>
+                    </button>
+                    <button type="button" data-sidebar-tab="users" class="sidebar-tab-btn py-2 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-users"></i>
+                        <span>حاضرین</span>
+                    </button>
+                </div>
+
+                <!-- پنل چت زنده -->
+                <div id="sidebar-panel-chat" class="flex-1 flex flex-col min-h-0">
+                    <div id="chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3">
+                        <div class="text-center text-xs text-slate-500 py-6">
+                            به اتاق خوش آمدید! پیام‌های شما به صورت زنده نمایش داده می‌شوند.
+                        </div>
+                    </div>
+
+                    <!-- فرم ارسال پیام -->
+                    <form id="chat-form" class="p-3 border-t border-slate-800/80 bg-slate-900/40 flex items-center gap-2">
+                        <input
+                            id="chat-input"
+                            type="text"
+                            maxlength="300"
+                            placeholder="پیامی بنویسید..."
+                            autocomplete="off"
+                            class="flex-1 bg-slate-900/90 border border-slate-700/80 focus:border-violet-500 rounded-xl py-2.5 px-3.5 text-sm text-white placeholder-slate-500 outline-none transition"
+                        >
+                        <button type="submit" class="w-10 h-10 rounded-xl bg-gradient-to-l from-violet-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 text-white flex items-center justify-center shrink-0 transition active:scale-95">
+                            <i class="fa-solid fa-paper-plane text-sm"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- پنل لیست پخش (Queue) -->
+                <div id="sidebar-panel-queue" class="hidden flex-1 flex flex-col min-h-0">
+                    <form id="queue-form" class="p-3 border-b border-slate-800/80 space-y-2 bg-slate-900/40">
+                        <input
+                            id="queue-title-input"
+                            type="text"
+                            maxlength="60"
+                            placeholder="عنوان قسمت (مثلاً: اتک آن تایتان - قسمت ۲)"
+                            class="w-full bg-slate-900/90 border border-slate-700/80 focus:border-violet-500 rounded-xl py-2 px-3 text-xs text-white placeholder-slate-500 outline-none"
+                        >
+                        <div class="flex gap-2">
+                            <input
+                                id="queue-url-input"
+                                type="url"
+                                dir="ltr"
+                                placeholder="لینک ویدیو..."
+                                required
+                                class="flex-1 bg-slate-900/90 border border-slate-700/80 focus:border-violet-500 rounded-xl py-2 px-3 text-xs text-white placeholder-slate-500 outline-none text-left"
+                            >
+                            <button type="submit" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold transition shrink-0">
+                                افزودن
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="queue-list" class="flex-1 overflow-y-auto p-3 space-y-2">
+                        <div class="text-center text-xs text-slate-500 py-8">
+                            لیست پخش خالی است. لینک قسمت‌های بعدی را اضافه کنید.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- پنل حاضرین در اتاق -->
+                <div id="sidebar-panel-users" class="hidden flex-1 overflow-y-auto p-3.5 space-y-2.5">
+                    <!-- لیست کاربران به صورت پویا پر می‌شود -->
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- اسکریپت اصلی برنامه با Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            updateDoc,
+            deleteField,
+            addDoc,
+            collection,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==================== ۱. تنظیمات و راه‌اندازی Firebase ====================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'anisync-default';
+        let firebaseConfig = null;
+        try {
+            firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        } catch (e) {
+            console.error("خطا در خواندن تنظیمات فایربیس:", e);
+        }
+
+        let app = null;
+        let auth = null;
+        let db = null;
+        let currentUser = null;
+
+        // وضعیت کلی برنامه
+        const state = {
+            username: '',
+            roomId: null,
+            videoUrl: '',
+            videoType: null, // 'html5' | 'hls' | 'youtube'
+            isRemoteUpdating: false,
+            remoteUpdateTimer: null,
+            hlsInstance: null,
+            ytPlayer: null,
+            ytReadyPromise: null,
+            roomUnsubscribe: null,
+            messagesUnsubscribe: null,
+            presenceInterval: null,
+            uiSyncInterval: null,
+            lastRoomData: null,
+            lastReactionId: null,
+            isSeekingSlider: false,
+            sidebarOpen: true
+        };
+
+        // المان‌های DOM
+        const els = {
+            toastContainer: document.getElementById('toast-container'),
+            lobbyView: document.getElementById('lobby-view'),
+            roomView: document.getElementById('room-view'),
+            authStatusBanner: document.getElementById('auth-status-banner'),
+            usernameInput: document.getElementById('username-input'),
+            tabCreateBtn: document.getElementById('tab-create-btn'),
+            tabJoinBtn: document.getElementById('tab-join-btn'),
+            createRoomPanel: document.getElementById('create-room-panel'),
+            joinRoomPanel: document.getElementById('join-room-panel'),
+            createRoomBtn: document.getElementById('create-room-btn'),
+            joinRoomBtn: document.getElementById('join-room-btn'),
+            roomCodeInput: document.getElementById('room-code-input'),
+
+            displayRoomCode: document.getElementById('display-room-code'),
+            copyCodeBtn: document.getElementById('copy-code-btn'),
+            copyInviteBtn: document.getElementById('copy-invite-btn'),
+            onlineCount: document.getElementById('online-count'),
+            toggleSidebarBtn: document.getElementById('toggle-sidebar-btn'),
+            leaveRoomBtn: document.getElementById('leave-room-btn'),
+            roomSidebar: document.getElementById('room-sidebar'),
+
+            videoUrlInput: document.getElementById('video-url-input'),
+            loadVideoBtn: document.getElementById('load-video-btn'),
+
+            playerContainer: document.getElementById('player-container'),
+            html5Player: document.getElementById('html5-player'),
+            ytPlayerWrapper: document.getElementById('yt-player-wrapper'),
+            videoClickLayer: document.getElementById('video-click-layer'),
+            emptyPlayerState: document.getElementById('empty-player-state'),
+            autoplayOverlay: document.getElementById('autoplay-overlay'),
+            unlockAutoplayBtn: document.getElementById('unlock-autoplay-btn'),
+            playerErrorOverlay: document.getElementById('player-error-overlay'),
+            playerErrorMsg: document.getElementById('player-error-msg'),
+            dismissErrorBtn: document.getElementById('dismiss-error-btn'),
+            syncActionBadge: document.getElementById('sync-action-badge'),
+            syncActionText: document.getElementById('sync-action-text'),
+            reactionsLayer: document.getElementById('reactions-layer'),
+
+            playPauseBtn: document.getElementById('play-pause-btn'),
+            playPauseIcon: document.getElementById('play-pause-icon'),
+            seekSlider: document.getElementById('seek-slider'),
+            currentTimeDisplay: document.getElementById('current-time-display'),
+            durationDisplay: document.getElementById('duration-display'),
+            muteBtn: document.getElementById('mute-btn'),
+            volumeIcon: document.getElementById('volume-icon'),
+            volumeSlider: document.getElementById('volume-slider'),
+            speedSelect: document.getElementById('speed-select'),
+            resyncBtn: document.getElementById('resync-btn'),
+            fullscreenBtn: document.getElementById('fullscreen-btn'),
+            fullscreenIcon: document.getElementById('fullscreen-icon'),
+
+            chatMessages: document.getElementById('chat-messages'),
+            chatForm: document.getElementById('chat-form'),
+            chatInput: document.getElementById('chat-input'),
+            queueForm: document.getElementById('queue-form'),
+            queueTitleInput: document.getElementById('queue-title-input'),
+            queueUrlInput: document.getElementById('queue-url-input'),
+            queueList: document.getElementById('queue-list'),
+            queueBadge: document.getElementById('queue-badge'),
+            usersList: document.getElementById('sidebar-panel-users')
+        };
+
+        // ==================== ۲. توابع کمکی (Toast، کپی، فرمت زمان) ====================
+        function showToast(message, type = 'info') {
+            const colors = {
+                info: 'border-violet-500/40 bg-slate-900/95 text-violet-100',
+                success: 'border-emerald-500/40 bg-slate-900/95 text-emerald-200',
+                error: 'border-rose-500/40 bg-slate-900/95 text-rose-200',
+                warning: 'border-amber-500/40 bg-slate-900/95 text-amber-200'
+            };
+            const icons = {
+                info: 'fa-circle-info text-violet-400',
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-xmark text-rose-400',
+                warning: 'fa-triangle-exclamation text-amber-400'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `toast-item pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-xl backdrop-blur-md text-xs sm:text-sm ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span>${escapeHtml(message)}</span>`;
+            els.toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-10px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 3500);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function copyTextToClipboard(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch (err) {
+                showToast('کپی کردن با خطا مواجه شد.', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function formatTime(seconds) {
+            if (!seconds || isNaN(seconds) || !isFinite(seconds)) return '00:00';
+            const hrs = Math.floor(seconds / 3600);
+            const mins = Math.floor((seconds % 3600) / 60);
+            const secs = Math.floor(seconds % 60);
+            const mStr = String(mins).padStart(2, '0');
+            const sStr = String(secs).padStart(2, '0');
+            return hrs > 0 ? `${hrs}:${mStr}:${sStr}` : `${mStr}:${sStr}`;
+        }
+
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        let badgeTimeout = null;
+        function showSyncBadge(text) {
+            els.syncActionText.textContent = text;
+            els.syncActionBadge.classList.remove('hidden');
+            clearTimeout(badgeTimeout);
+            badgeTimeout = setTimeout(() => {
+                els.syncActionBadge.classList.add('hidden');
+            }, 3000);
+        }
+
+        function spawnFloatingEmoji(emoji, senderName) {
+            const el = document.createElement('div');
+            el.className = 'floating-emoji flex flex-col items-center';
+            const leftPos = 15 + Math.random() * 70;
+            el.style.left = `${leftPos}%`;
+            el.innerHTML = `<span>${emoji}</span><span class="text-[10px] bg-black/60 text-white px-1.5 py-0.5 rounded-full -mt-1">${escapeHtml(senderName || '')}</span>`;
+            els.reactionsLayer.appendChild(el);
+            setTimeout(() => el.remove(), 2700);
+        }
+
+        // ==================== ۳. احراز هویت Firebase (Rule 3) ====================
+        async function initFirebase() {
+            if (!firebaseConfig) {
+                showToast('تنظیمات سرور همگام‌سازی یافت نشد.', 'error');
+                return false;
+            }
+            try {
+                els.authStatusBanner.classList.remove('hidden');
+                els.authStatusBanner.classList.add('flex');
+
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                els.authStatusBanner.classList.add('hidden');
+                els.authStatusBanner.classList.remove('flex');
+                return true;
+            } catch (err) {
+                console.error("Firebase Auth Error:", err);
+                els.authStatusBanner.classList.add('hidden');
+                showToast('خطا در اتصال به سرور. لطفاً صفحه را رفرش کنید.', 'error');
+                return false;
+            }
+        }
+
+        // مسیرهای استاندارد Firestore (Rule 1)
+        function getRoomDocRef(roomId) {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomId);
+        }
+
+        function getMessagesCollectionRef() {
+            return collection(db, 'artifacts', appId, 'public', 'data', 'room_messages');
+        }
+
+        // ==================== ۴. تشخیص نوع ویدیو و آداپتور پخش‌کننده ====================
+        function extractYouTubeId(url) {
+            const regExp = /^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? match[2] : null;
+        }
+
+        function detectVideoType(url) {
+            if (!url) return null;
+            if (extractYouTubeId(url)) return 'youtube';
+            if (url.toLowerCase().includes('.m3u8')) return 'hls';
+            return 'html5';
+        }
+
+        // بارگذاری YouTube IFrame API
+        function loadYouTubeAPI() {
+            if (state.ytReadyPromise) return state.ytReadyPromise;
+            state.ytReadyPromise = new Promise((resolve) => {
+                if (window.YT && window.YT.Player) {
+                    resolve();
+                    return;
+                }
+                const tag = document.createElement('script');
+                tag.src = "https://www.youtube.com/iframe_api";
+                window.onYouTubeIframeAPIReady = () => resolve();
+                document.head.appendChild(tag);
+            });
+            return state.ytReadyPromise;
+        }
+
+        // آداپتور یکپارچه برای کنترل HTML5 و YouTube
+        const PlayerAdapter = {
+            async play() {
+                try {
+                    if (state.videoType === 'youtube' && state.ytPlayer && state.ytPlayer.playVideo) {
+                        state.ytPlayer.playVideo();
+                    } else if (state.videoType === 'html5' || state.videoType === 'hls') {
+                        await els.html5Player.play();
+                    }
+                    els.autoplayOverlay.classList.add('hidden');
+                } catch (err) {
+                    if (err.name === 'NotAllowedError') {
+                        els.autoplayOverlay.classList.remove('hidden');
+                    } else {
+                        console.warn('Play error:', err);
+                    }
+                }
+            },
+            pause() {
+                if (state.videoType === 'youtube' && state.ytPlayer && state.ytPlayer.pauseVideo) {
+                    state.ytPlayer.pauseVideo();
+                } else {
+                    els.html5Player.pause();
+                }
+            },
+            seek(time) {
+                const safeTime = Math.max(0, Number(time) || 0);
+                if (state.videoType === 'youtube' && state.ytPlayer && state.ytPlayer.seekTo) {
+                    state.ytPlayer.seekTo(safeTime, true);
+                } else {
+                    els.html5Player.currentTime = safeTime;
+                }
+            },
+            getCurrentTime() {
+                if (state.videoType === 'youtube' && state.ytPlayer && state.ytPlayer.getCurrentTime) {
+                    return state.ytPlayer.getCurrentTime() || 0;
+                }
+                return els.html5Player.currentTime || 0;
+            },
+            getDuration() {
+                if (state.videoType === 'youtube' && state.ytPlayer && state.ytPlayer.getDuration) {
+                    return state.ytPlayer.getDuration() || 0;
+                }
+                return els.html5Player.duration || 0;
+            },
+            setPlaybackRate(rate) {
+                const r = Number(rate) || 1;
+                els.speedSelect.value = String(r);
+                if (state.videoType === 'youtube' && state.ytPlayer && state.ytPlayer.setPlaybackRate) {
+                    state.ytPlayer.setPlaybackRate(r);
+                } else {
+                    els.html5Player.playbackRate = r;
+                }
+            },
+            setVolume(val) {
+                const v = Math.min(1, Math.max(0, Number(val)));
+                if (state.videoType === 'youtube' && state.ytPlayer && state.ytPlayer.setVolume) {
+                    state.ytPlayer.setVolume(v * 100);
+                    if (v > 0 && state.ytPlayer.isMuted()) state.ytPlayer.unMute();
+                } else {
+                    els.html5Player.volume = v;
+                    if (v > 0) els.html5Player.muted = false;
+                }
+                updateVolumeIcon(v, v === 0);
+            },
+            toggleMute() {
+                if (state.videoType === 'youtube' && state.ytPlayer) {
+                    if (state.ytPlayer.isMuted()) {
+                        state.ytPlayer.unMute();
+                        updateVolumeIcon(els.volumeSlider.value, false);
+                    } else {
+                        state.ytPlayer.mute();
+                        updateVolumeIcon(0, true);
+                    }
+                } else {
+                    els.html5Player.muted = !els.html5Player.muted;
+                    updateVolumeIcon(els.html5Player.volume, els.html5Player.muted);
+                }
+            },
+            isPlaying() {
+                if (state.videoType === 'youtube' && state.ytPlayer && state.ytPlayer.getPlayerState) {
+                    return state.ytPlayer.getPlayerState() === 1;
+                }
+                return !els.html5Player.paused && !els.html5Player.ended;
+            }
+        };
+
+        function updateVolumeIcon(vol, isMuted) {
+            if (isMuted || Number(vol) === 0) {
+                els.volumeIcon.className = 'fa-solid fa-volume-xmark text-sm text-rose-400';
+            } else if (Number(vol) < 0.5) {
+                els.volumeIcon.className = 'fa-solid fa-volume-low text-sm';
+            } else {
+                els.volumeIcon.className = 'fa-solid fa-volume-high text-sm';
+            }
+        }
+
+        function setRemoteLock(durationMs = 700) {
+            state.isRemoteUpdating = true;
+            clearTimeout(state.remoteUpdateTimer);
+            state.remoteUpdateTimer = setTimeout(() => {
+                state.isRemoteUpdating = false;
+            }, durationMs);
+        }
+
+        // بارگذاری ویدیو در پلیر محلی
+        async function loadVideoLocally(url, type) {
+            if (!url) return;
+            state.videoUrl = url;
+            state.videoType = type;
+
+            els.emptyPlayerState.classList.add('hidden');
+            els.playerErrorOverlay.classList.add('hidden');
+            els.autoplayOverlay.classList.add('hidden');
+            els.videoClickLayer.classList.remove('hidden');
+
+            // پاکسازی HLS قبلی
+            if (state.hlsInstance) {
+                state.hlsInstance.destroy();
+                state.hlsInstance = null;
+            }
+
+            if (type === 'youtube') {
+                els.html5Player.pause();
+                els.html5Player.classList.add('hidden');
+                els.ytPlayerWrapper.classList.remove('hidden');
+
+                const ytId = extractYouTubeId(url);
+                await loadYouTubeAPI();
+
+                if (state.ytPlayer && state.ytPlayer.loadVideoById) {
+                    state.ytPlayer.loadVideoById(ytId);
+                } else {
+                    state.ytPlayer = new YT.Player('yt-player', {
+                        videoId: ytId,
+                        playerVars: {
+                            controls: 0,
+                            disablekb: 1,
+                            rel: 0,
+                            modestbranding: 1,
+                            playsinline: 1
+                        },
+                        events: {
+                            onReady: () => {
+                                if (state.lastRoomData) applyRemoteSync(state.lastRoomData, true);
+                            },
+                            onError: () => {
+                                showPlayerError('این ویدیوی یوتیوب اجازه پخش در سایت‌های دیگر را نمی‌دهد یا لینک آن اشتباه است.');
+                            }
+                        }
+                    });
+                }
+            } else {
+                // HTML5 یا HLS
+                if (state.ytPlayer && state.ytPlayer.pauseVideo) {
+                    state.ytPlayer.pauseVideo();
+                }
+                els.ytPlayerWrapper.classList.add('hidden');
+                els.html5Player.classList.remove('hidden');
+
+                if (type === 'hls') {
+                    if (window.Hls && Hls.isSupported()) {
+                        state.hlsInstance = new Hls();
+                        state.hlsInstance.loadSource(url);
+                        state.hlsInstance.attachMedia(els.html5Player);
+                        state.hlsInstance.on(Hls.Events.ERROR, (event, data) => {
+                            if (data.fatal) {
+                                showPlayerError('خطا در پخش استریم M3U8. احتمالاً سرور میزبان محدودیت CORS دارد.');
+                            }
+                        });
+                    } else if (els.html5Player.canPlayType('application/vnd.apple.mpegurl')) {
+                        els.html5Player.src = url;
+                    } else {
+                        showPlayerError('مرورگر شما از پخش استریم‌های M3U8 پشتیبانی نمی‌کند.');
+                    }
+                } else {
+                    els.html5Player.src = url;
+                    els.html5Player.load();
+                }
+            }
+        }
+
+        function showPlayerError(msg) {
+            els.playerErrorMsg.textContent = msg;
+            els.playerErrorOverlay.classList.remove('hidden');
+        }
+
+        els.html5Player.addEventListener('error', () => {
+            if (!state.videoUrl || state.videoType === 'youtube') return;
+            showPlayerError('امکان بارگذاری این لینک وجود ندارد. مطمئن شوید لینک مستقیم فایل ویدیویی (MP4/WebM) است و سرور آن محدودیت CORS ندارد.');
+        });
+
+        // ==================== ۵. همگام‌سازی با Firestore ====================
+        async function pushRoomSync(updates) {
+            if (!currentUser || !state.roomId) return;
+            try {
+                await updateDoc(getRoomDocRef(state.roomId), {
+                    ...updates,
+                    updatedAt: Date.now(),
+                    lastActionBy: state.username
+                });
+            } catch (err) {
+                console.error("Sync update error:", err);
+                showToast('خطا در همگام‌سازی با اتاق.', 'error');
+            }
+        }
+
+        async function applyRemoteSync(data, forceSeek = false) {
+            if (!data) return;
+            state.lastRoomData = data;
+
+            // اگر ویدیوی جدیدی بارگذاری شده
+            if (data.videoUrl && data.videoUrl !== state.videoUrl) {
+                setRemoteLock(1200);
+                await loadVideoLocally(data.videoUrl, data.videoType || detectVideoType(data.videoUrl));
+                els.videoUrlInput.value = data.videoUrl;
+                if (data.lastActionBy) {
+                    showSyncBadge(`${data.lastActionBy} ویدیوی جدیدی بارگذاری کرد`);
+                }
+            }
+
+            if (!data.videoUrl) return;
+
+            setRemoteLock(800);
+
+            // سرعت پخش
+            const targetRate = data.playbackRate || 1;
+            PlayerAdapter.setPlaybackRate(targetRate);
+
+            // محاسبه زمان دقیق با در نظر گرفتن زمان سپری‌شده
+            const elapsedSec = data.isPlaying ? Math.max(0, (Date.now() - (data.updatedAt || Date.now())) / 1000) * targetRate : 0;
+            const targetTime = (data.currentTime || 0) + elapsedSec;
+            const localTime = PlayerAdapter.getCurrentTime();
+
+            // تنها در صورتی Seek کن که اختلاف بیش از ۱.۵ ثانیه باشد (یا درخواست مجدد باشد)
+            if (forceSeek || Math.abs(localTime - targetTime) > 1.5) {
+                PlayerAdapter.seek(targetTime);
+            }
+
+            // وضعیت پخش یا توقف
+            if (data.isPlaying) {
+                if (!PlayerAdapter.isPlaying()) {
+                    await PlayerAdapter.play();
+                }
+                els.playPauseIcon.className = 'fa-solid fa-pause text-sm';
+            } else {
+                if (PlayerAdapter.isPlaying()) {
+                    PlayerAdapter.pause();
+                }
+                els.playPauseIcon.className = 'fa-solid fa-play text-sm ml-0.5';
+            }
+
+            // نمایش اعلان اکشن کاربر دیگر
+            if (data.lastActionBy && data.lastActionBy !== state.username && data.lastActionType) {
+                const actionMap = {
+                    play: `${data.lastActionBy} ویدیو را پخش کرد`,
+                    pause: `${data.lastActionBy} ویدیو را متوقف کرد`,
+                    seek: `${data.lastActionBy} ویدیو را به ${formatTime(data.currentTime)} برد`,
+                    speed: `${data.lastActionBy} سرعت پخش را روی ${targetRate}x گذاشت`
+                };
+                if (actionMap[data.lastActionType]) {
+                    showSyncBadge(actionMap[data.lastActionType]);
+                }
+            }
+        }
+
+        // ==================== ۶. مدیریت اتاق (ساخت، ورود، خروج، حضور) ====================
+        async function createRoom() {
+            const name = els.usernameInput.value.trim();
+            if (!name) {
+                showToast('لطفاً ابتدا نام نمایشی خود را وارد کنید.', 'warning');
+                els.usernameInput.focus();
+                return;
+            }
+            if (!currentUser) {
+                showToast('در حال اتصال به سرور، چند لحظه صبر کنید...', 'warning');
+                return;
+            }
+
+            state.username = name;
+            const roomId = generateRoomCode();
+            els.createRoomBtn.disabled = true;
+
+            try {
+                await setDoc(getRoomDocRef(roomId), {
+                    roomId,
+                    createdAt: Date.now(),
+                    videoUrl: '',
+                    videoType: null,
+                    isPlaying: false,
+                    currentTime: 0,
+                    playbackRate: 1,
+                    updatedAt: Date.now(),
+                    lastActionBy: name,
+                    lastActionType: 'create',
+                    queue: [],
+                    lastReaction: null,
+                    participants: {
+                        [currentUser.uid]: {
+                            name: name,
+                            lastSeen: Date.now()
+                        }
+                    }
+                });
+
+                enterRoomUI(roomId);
+                showToast(`اتاق ${roomId} با موفقیت ساخته شد!`, 'success');
+            } catch (err) {
+                console.error("Create room error:", err);
+                showToast('خطا در ساخت اتاق. دوباره تلاش کنید.', 'error');
+            } finally {
+                els.createRoomBtn.disabled = false;
+            }
+        }
+
+        async function joinRoom() {
+            const name = els.usernameInput.value.trim();
+            const code = els.roomCodeInput.value.trim().toUpperCase();
+
+            if (!name) {
+                showToast('لطفاً ابتدا نام نمایشی خود را وارد کنید.', 'warning');
+                els.usernameInput.focus();
+                return;
+            }
+            if (code.length !== 6) {
+                showToast('کد اتاق باید دقیقاً ۶ کاراکتر باشد.', 'warning');
+                els.roomCodeInput.focus();
+                return;
+            }
+            if (!currentUser) {
+                showToast('در حال اتصال به سرور، چند لحظه صبر کنید...', 'warning');
+                return;
+            }
+
+            state.username = name;
+            els.joinRoomBtn.disabled = true;
+
+            try {
+                const snap = await getDoc(getRoomDocRef(code));
+                if (!snap.exists()) {
+                    showToast('اتاقی با این کد پیدا نشد!', 'error');
+                    return;
+                }
+
+                await updateDoc(getRoomDocRef(code), {
+                    [`participants.${currentUser.uid}`]: {
+                        name: name,
+                        lastSeen: Date.now()
+                    }
+                });
+
+                enterRoomUI(code);
+                showToast(`وارد اتاق ${code} شدید.`, 'success');
+            } catch (err) {
+                console.error("Join room error:", err);
+                showToast('خطا در ورود به اتاق.', 'error');
+            } finally {
+                els.joinRoomBtn.disabled = false;
+            }
+        }
+
+        function enterRoomUI(roomId) {
+            state.roomId = roomId;
+            els.displayRoomCode.textContent = roomId;
+            els.lobbyView.classList.add('hidden');
+            els.roomView.classList.remove('hidden');
+
+            // به‌روزرسانی آدرس صفحه بدون رفرش
+            try {
+                const url = new URL(window.location.href);
+                url.searchParams.set('room', roomId);
+                window.history.replaceState({}, '', url);
+            } catch (e) {}
+
+            // گوش دادن به تغییرات اتاق
+            state.roomUnsubscribe = onSnapshot(
+                getRoomDocRef(roomId),
+                (snapshot) => {
+                    if (!snapshot.exists()) return;
+                    const data = snapshot.data();
+
+                    // همگام‌سازی ویدیو
+                    applyRemoteSync(data, false);
+
+                    // رندر لیست حاضرین
+                    renderParticipants(data.participants || {});
+
+                    // رندر لیست پخش (Queue)
+                    renderQueue(data.queue || []);
+
+                    // نمایش ایموجی شناور جدید
+                    if (data.lastReaction && data.lastReaction.id !== state.lastReactionId) {
+                        const age = Date.now() - (data.lastReaction.timestamp || 0);
+                        state.lastReactionId = data.lastReaction.id;
+                        if (age < 8000) {
+                            spawnFloatingEmoji(data.lastReaction.emoji, data.lastReaction.sender);
+                        }
+                    }
+                },
+                (error) => {
+                    console.error("Room snapshot error:", error);
+                    showToast('ارتباط با اتاق دچار اختلال شد.', 'error');
+                }
+            );
+
+            // گوش دادن به پیام‌های چت (Rule 2: بدون orderBy و where پیچیده، فیلتر در JS)
+            state.messagesUnsubscribe = onSnapshot(
+                getMessagesCollectionRef(),
+                (snapshot) => {
+                    const msgs = [];
+                    snapshot.forEach((docSnap) => {
+                        const d = docSnap.data();
+                        if (d.roomId === roomId) {
+                            msgs.push({ id: docSnap.id, ...d });
+                        }
+                    });
+                    msgs.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                    renderChatMessages(msgs);
+                },
+                (error) => {
+                    console.error("Chat snapshot error:", error);
+                }
+            );
+
+            // ارسال سیگنال حضور (Heartbeat) هر ۳۰ ثانیه
+            state.presenceInterval = setInterval(() => {
+                if (!currentUser || !state.roomId) return;
+                updateDoc(getRoomDocRef(state.roomId), {
+                    [`participants.${currentUser.uid}`]: {
+                        name: state.username,
+                        lastSeen: Date.now()
+                    }
+                }).catch(() => {});
+            }, 30000);
+
+            // به‌روزرسانی نوار زمان پلیر هر ۲۵۰ میلی‌ثانیه
+            state.uiSyncInterval = setInterval(updatePlayerProgressUI, 250);
+        }
+
+        async function leaveRoom() {
+            if (state.roomUnsubscribe) state.roomUnsubscribe();
+            if (state.messagesUnsubscribe) state.messagesUnsubscribe();
+            clearInterval(state.presenceInterval);
+            clearInterval(state.uiSyncInterval);
+
+            if (currentUser && state.roomId) {
+                try {
+                    await updateDoc(getRoomDocRef(state.roomId), {
+                        [`participants.${currentUser.uid}`]: deleteField()
+                    });
+                } catch (e) {}
+            }
+
+            PlayerAdapter.pause();
+            state.roomId = null;
+            state.videoUrl = '';
+            state.videoType = null;
+            state.lastRoomData = null;
+
+            els.html5Player.src = '';
+            els.emptyPlayerState.classList.remove('hidden');
+            els.roomView.classList.add('hidden');
+            els.lobbyView.classList.remove('hidden');
+            showToast('از اتاق خارج شدید.', 'info');
+        }
+
+        // ==================== ۷. رندر چت، لیست پخش و حاضرین ====================
+        function renderParticipants(participantsMap) {
+            const now = Date.now();
+            const activeUsers = Object.entries(participantsMap)
+                .filter(([_, info]) => now - (info.lastSeen || 0) < 120000)
+                .map(([uid, info]) => ({ uid, ...info }));
+
+            els.onlineCount.textContent = activeUsers.length || 1;
+            els.usersList.innerHTML = '';
+
+            activeUsers.forEach((u) => {
+                const isMe = currentUser && u.uid === currentUser.uid;
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between bg-slate-900/70 border border-slate-800 rounded-xl px-3.5 py-2.5';
+                item.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-violet-600 to-pink-500 flex items-center justify-center text-xs font-bold text-white">
+                            ${escapeHtml(u.name.charAt(0))}
+                        </div>
+                        <div>
+                            <div class="text-sm font-medium text-white">${escapeHtml(u.name)} ${isMe ? '<span class="text-[10px] text-violet-400">(شما)</span>' : ''}</div>
+                            <div class="text-[10px] text-emerald-400 flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> آنلاین
+                            </div>
+                        </div>
+                    </div>
+                `;
+                els.usersList.appendChild(item);
+            });
+        }
+
+        function renderChatMessages(messages) {
+            if (messages.length === 0) {
+                els.chatMessages.innerHTML = `<div class="text-center text-xs text-slate-500 py-6">به اتاق خوش آمدید! اولین پیام را بفرستید.</div>`;
+                return;
+            }
+
+            els.chatMessages.innerHTML = '';
+            messages.forEach((msg) => {
+                const isMe = currentUser && msg.senderId === currentUser.uid;
+                const timeStr = new Date(msg.createdAt || Date.now()).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+
+                const wrapper = document.createElement('div');
+                wrapper.className = `flex flex-col ${isMe ? 'items-start' : 'items-end'}`;
+                wrapper.innerHTML = `
+                    <div class="max-w-[85%] rounded-2xl px-3.5 py-2 text-xs sm:text-sm leading-relaxed ${
+                        isMe
+                            ? 'bg-gradient-to-l from-violet-600 to-fuchsia-600 text-white rounded-tr-sm'
+                            : 'bg-slate-800/90 border border-slate-700/70 text-slate-100 rounded-tl-sm'
+                    }">
+                        <div class="flex items-center justify-between gap-3 mb-1">
+                            <span class="text-[10px] font-bold ${isMe ? 'text-violet-200' : 'text-pink-400'}">${escapeHtml(msg.senderName)}</span>
+                            <span class="text-[10px] opacity-60">${timeStr}</span>
+                        </div>
+                        <p class="break-words">${escapeHtml(msg.text)}</p>
+                    </div>
+                `;
+                els.chatMessages.appendChild(wrapper);
+            });
+
+            els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
+        }
+
+        function renderQueue(queue) {
+            if (queue.length > 0) {
+                els.queueBadge.textContent = queue.length;
+                els.queueBadge.classList.remove('hidden');
+            } else {
+                els.queueBadge.classList.add('hidden');
+            }
+
+            if (queue.length === 0) {
+                els.queueList.innerHTML = `<div class="text-center text-xs text-slate-500 py-8">لیست پخش خالی است. لینک قسمت‌های بعدی را اضافه کنید.</div>`;
+                return;
+            }
+
+            els.queueList.innerHTML = '';
+            queue.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'bg-slate-900/75 border border-slate-800 hover:border-violet-500/40 rounded-xl p-2.5 flex items-center justify-between gap-2 transition';
+                card.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-semibold text-white truncate">${escapeHtml(item.title || 'ویدیو بدون عنوان')}</div>
+                        <div class="text-[10px] text-slate-400 truncate" dir="ltr">${escapeHtml(item.url)}</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-play-index="${index}" title="پخش این قسمت" class="queue-play-btn w-7 h-7 rounded-lg bg-violet-600/25 hover:bg-violet-600 text-violet-300 hover:text-white flex items-center justify-center transition">
+                            <i class="fa-solid fa-play text-[10px]"></i>
+                        </button>
+                        <button type="button" data-del-index="${index}" title="حذف از لیست" class="queue-del-btn w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white flex items-center justify-center transition">
+                            <i class="fa-solid fa-trash text-[10px]"></i>
+                        </button>
+                    </div>
+                `;
+                els.queueList.appendChild(card);
+            });
+
+            // رویدادهای دکمه‌های لیست پخش
+            els.queueList.querySelectorAll('.queue-play-btn').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    const idx = Number(btn.dataset.playIndex);
+                    const target = queue[idx];
+                    if (!target) return;
+                    const newQueue = queue.filter((_, i) => i !== idx);
+                    await pushRoomSync({
+                        videoUrl: target.url,
+                        videoType: detectVideoType(target.url),
+                        currentTime: 0,
+                        isPlaying: true,
+                        lastActionType: 'load',
+                        queue: newQueue
+                    });
+                });
+            });
+
+            els.queueList.querySelectorAll('.queue-del-btn').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    const idx = Number(btn.dataset.delIndex);
+                    const newQueue = queue.filter((_, i) => i !== idx);
+                    await updateDoc(getRoomDocRef(state.roomId), { queue: newQueue });
+                });
+            });
+        }
+
+        // ==================== ۸. به‌روزرسانی رابط کاربری پلیر ====================
+        function updatePlayerProgressUI() {
+            if (!state.videoUrl || state.isSeekingSlider) return;
+            const current = PlayerAdapter.getCurrentTime();
+            const duration = PlayerAdapter.getDuration();
+
+            els.currentTimeDisplay.textContent = formatTime(current);
+            els.durationDisplay.textContent = formatTime(duration);
+
+            if (duration > 0) {
+                els.seekSlider.max = duration;
+                els.seekSlider.value = current;
+            }
+
+            if (PlayerAdapter.isPlaying()) {
+                els.playPauseIcon.className = 'fa-solid fa-pause text-sm';
+            } else {
+                els.playPauseIcon.className = 'fa-solid fa-play text-sm ml-0.5';
+            }
+        }
+
+        // ==================== ۹. رویدادهای کاربری (Event Listeners) ====================
+        // تب‌های لابی
+        els.tabCreateBtn.addEventListener('click', () => {
+            els.tabCreateBtn.className = 'py-2.5 rounded-xl text-sm font-semibold transition bg-gradient-to-l from-violet-600 to-pink-600 text-white shadow-md';
+            els.tabJoinBtn.className = 'py-2.5 rounded-xl text-sm font-semibold transition text-slate-400 hover:text-white';
+            els.createRoomPanel.classList.remove('hidden');
+            els.joinRoomPanel.classList.add('hidden');
+        });
+
+        els.tabJoinBtn.addEventListener('click', () => {
+            els.tabJoinBtn.className = 'py-2.5 rounded-xl text-sm font-semibold transition bg-gradient-to-l from-pink-600 to-violet-600 text-white shadow-md';
+            els.tabCreateBtn.className = 'py-2.5 rounded-xl text-sm font-semibold transition text-slate-400 hover:text-white';
+            els.joinRoomPanel.classList.remove('hidden');
+            els.createRoomPanel.classList.add('hidden');
+            els.roomCodeInput.focus();
+        });
+
+        els.createRoomBtn.addEventListener('click', createRoom);
+        els.joinRoomBtn.addEventListener('click', joinRoom);
+        els.leaveRoomBtn.addEventListener('click', leaveRoom);
+
+        // کپی کد اتاق و لینک دعوت
+        els.copyCodeBtn.addEventListener('click', () => {
+            if (state.roomId) copyTextToClipboard(state.roomId, 'کد اتاق کپی شد!');
+        });
+
+        els.copyInviteBtn.addEventListener('click', () => {
+            if (!state.roomId) return;
+            const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${state.roomId}`;
+            copyTextToClipboard(inviteUrl, 'لینک دعوت اتاق کپی شد! برای دوست خود بفرستید.');
+        });
+
+        // باز و بسته کردن سایدبار
+        els.toggleSidebarBtn.addEventListener('click', () => {
+            state.sidebarOpen = !state.sidebarOpen;
+            els.roomSidebar.classList.toggle('lg:hidden', !state.sidebarOpen);
+        });
+
+        // بارگذاری لینک ویدیو
+        els.loadVideoBtn.addEventListener('click', async () => {
+            const url = els.videoUrlInput.value.trim();
+            if (!url) {
+                showToast('لطفاً لینک ویدیو را وارد کنید.', 'warning');
+                return;
+            }
+            const type = detectVideoType(url);
+            await pushRoomSync({
+                videoUrl: url,
+                videoType: type,
+                currentTime: 0,
+                isPlaying: true,
+                playbackRate: Number(els.speedSelect.value) || 1,
+                lastActionType: 'load'
+            });
+        });
+
+        // ویدیوهای تستی آماده
+        document.querySelectorAll('.sample-video-btn').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                const url = btn.dataset.sampleUrl;
+                els.videoUrlInput.value = url;
+                const type = detectVideoType(url);
+                await pushRoomSync({
+                    videoUrl: url,
+                    videoType: type,
+                    currentTime: 0,
+                    isPlaying: true,
+                    playbackRate: 1,
+                    lastActionType: 'load'
+                });
+            });
+        });
+
+        // پخش / توقف
+        async function togglePlayPause() {
+            if (!state.videoUrl || state.isRemoteUpdating) return;
+            const willPlay = !PlayerAdapter.isPlaying();
+            const current = PlayerAdapter.getCurrentTime();
+            if (willPlay) {
+                await PlayerAdapter.play();
+            } else {
+                PlayerAdapter.pause();
+            }
+            await pushRoomSync({
+                isPlaying: willPlay,
+                currentTime: current,
+                lastActionType: willPlay ? 'play' : 'pause'
+            });
+        }
+
+        els.playPauseBtn.addEventListener('click', togglePlayPause);
+        els.videoClickLayer.addEventListener('click', togglePlayPause);
+
+        // نوار Seek
+        els.seekSlider.addEventListener('input', () => {
+            state.isSeekingSlider = true;
+            els.currentTimeDisplay.textContent = formatTime(els.seekSlider.value);
+        });
+
+        els.seekSlider.addEventListener('change', async () => {
+            state.isSeekingSlider = false;
+            if (!state.videoUrl) return;
+            const newTime = Number(els.seekSlider.value);
+            PlayerAdapter.seek(newTime);
+            await pushRoomSync({
+                currentTime: newTime,
+                isPlaying: PlayerAdapter.isPlaying(),
+                lastActionType: 'seek'
+            });
+        });
+
+        // کنترل صدا
+        els.volumeSlider.addEventListener('input', () => {
+            PlayerAdapter.setVolume(els.volumeSlider.value);
+        });
+        els.muteBtn.addEventListener('click', () => {
+            PlayerAdapter.toggleMute();
+        });
+
+        // سرعت پخش
+        els.speedSelect.addEventListener('change', async () => {
+            const rate = Number(els.speedSelect.value);
+            PlayerAdapter.setPlaybackRate(rate);
+            if (!state.videoUrl) return;
+            await pushRoomSync({
+                playbackRate: rate,
+                currentTime: PlayerAdapter.getCurrentTime(),
+                isPlaying: PlayerAdapter.isPlaying(),
+                lastActionType: 'speed'
+            });
+        });
+
+        // دکمه همگام‌سازی مجدد دستی
+        els.resyncBtn.addEventListener('click', () => {
+            if (state.lastRoomData) {
+                applyRemoteSync(state.lastRoomData, true);
+                showToast('پخش‌کننده با زمان اتاق همگام‌سازی شد.', 'success');
+            }
+        });
+
+        // رفع محدودیت Autoplay
+        els.unlockAutoplayBtn.addEventListener('click', async () => {
+            els.autoplayOverlay.classList.add('hidden');
+            if (state.lastRoomData) {
+                await applyRemoteSync(state.lastRoomData, true);
+            } else {
+                await PlayerAdapter.play();
+            }
+        });
+
+        els.dismissErrorBtn.addEventListener('click', () => {
+            els.playerErrorOverlay.classList.add('hidden');
+        });
+
+        // تمام‌صفحه
+        els.fullscreenBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                els.playerContainer.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        });
+
+        document.addEventListener('fullscreenchange', () => {
+            els.fullscreenIcon.className = document.fullscreenElement
+                ? 'fa-solid fa-compress text-sm'
+                : 'fa-solid fa-expand text-sm';
+        });
+
+        // واکنش‌های سریع (ایموجی)
+        document.querySelectorAll('.reaction-btn').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                if (!currentUser || !state.roomId) return;
+                const emoji = btn.dataset.emoji;
+                try {
+                    await updateDoc(getRoomDocRef(state.roomId), {
+                        lastReaction: {
+                            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                            emoji,
+                            sender: state.username,
+                            timestamp: Date.now()
+                        }
+                    });
+                } catch (e) {}
+            });
+        });
+
+        // تب‌های سایدبار
+        document.querySelectorAll('.sidebar-tab-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.sidebarTab;
+                document.querySelectorAll('.sidebar-tab-btn').forEach((b) => {
+                    b.className = 'sidebar-tab-btn py-2 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white flex items-center justify-center gap-1.5';
+                });
+                btn.className = 'sidebar-tab-btn py-2 rounded-xl text-xs font-semibold transition bg-violet-600 text-white flex items-center justify-center gap-1.5';
+
+                document.getElementById('sidebar-panel-chat').classList.toggle('hidden', target !== 'chat');
+                document.getElementById('sidebar-panel-queue').classList.toggle('hidden', target !== 'queue');
+                document.getElementById('sidebar-panel-users').classList.toggle('hidden', target !== 'users');
+            });
+        });
+
+        // ارسال پیام چت
+        els.chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = els.chatInput.value.trim();
+            if (!text || !currentUser || !state.roomId) return;
+            els.chatInput.value = '';
+
+            try {
+                await addDoc(getMessagesCollectionRef(), {
+                    roomId: state.roomId,
+                    senderId: currentUser.uid,
+                    senderName: state.username,
+                    text,
+                    createdAt: Date.now()
+                });
+            } catch (err) {
+                console.error("Chat send error:", err);
+                showToast('خطا در ارسال پیام.', 'error');
+            }
+        });
+
+        // افزودن به لیست پخش (Queue)
+        els.queueForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const url = els.queueUrlInput.value.trim();
+            const title = els.queueTitleInput.value.trim() || 'قسمت جدید';
+            if (!url || !currentUser || !state.roomId) return;
+
+            const currentQueue = (state.lastRoomData && Array.isArray(state.lastRoomData.queue))
+                ? state.lastRoomData.queue
+                : [];
+
+            try {
+                await updateDoc(getRoomDocRef(state.roomId), {
+                    queue: [...currentQueue, { title, url, addedBy: state.username }]
+                });
+                els.queueTitleInput.value = '';
+                els.queueUrlInput.value = '';
+                showToast('به لیست پخش اضافه شد.', 'success');
+            } catch (err) {
+                showToast('خطا در افزودن به لیست پخش.', 'error');
+            }
+        });
+
+        // پاک کردن حضور کاربر هنگام بستن صفحه
+        window.addEventListener('beforeunload', () => {
+            if (currentUser && state.roomId) {
+                updateDoc(getRoomDocRef(state.roomId), {
+                    [`participants.${currentUser.uid}`]: deleteField()
+                }).catch(() => {});
+            }
+        });
+
+        // ==================== ۱۰. شروع برنامه ====================
+        window.addEventListener('DOMContentLoaded', async () => {
+            // بررسی پارامتر ?room= در لینک دعوت
+            const params = new URLSearchParams(window.location.search);
+            const invitedRoom = params.get('room');
+            if (invitedRoom) {
+                els.roomCodeInput.value = invitedRoom.toUpperCase().slice(0, 6);
+                els.tabJoinBtn.click();
+            }
+
+            await initFirebase();
+        });
+    </script>
+</body>
+</html>
